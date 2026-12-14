@@ -1,0 +1,89 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "dev.aetherui",
+    "module": "aether-ui",
+    "version": "2.3.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "aether-ui-2.3.0.jar",
+          "url": "aether-ui-2.3.0.jar",
+          "size": 1933054,
+          "sha512": "131014f9d9557abd8c6ab59914cf83c3b42abd59c09583e6942fe25103697482dd76dd6a25e717637198502285a6c36238e59540b9759b382e2bca21b3d6ddb7",
+          "sha256": "0313b4d55fcd729ae29b42ff8f9530add89ebf66e75ec1a3af70e2099cc12489",
+          "sha1": "5e3eff8ff6dbe37252ed23736affc1a65008bfb1",
+          "md5": "a2b43f47744f01729f035412f7421528"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "net.fabricmc",
+          "module": "fabric-loader",
+          "version": {
+            "requires": "0.20.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "aether-ui-2.3.0.jar",
+          "url": "aether-ui-2.3.0.jar",
+          "size": 1933054,
+          "sha512": "131014f9d9557abd8c6ab59914cf83c3b42abd59c09583e6942fe25103697482dd76dd6a25e717637198502285a6c36238e59540b9759b382e2bca21b3d6ddb7",
+          "sha256": "0313b4d55fcd729ae29b42ff8f9530add89ebf66e75ec1a3af70e2099cc12489",
+          "sha1": "5e3eff8ff6dbe37252ed23736affc1a65008bfb1",
+          "md5": "a2b43f47744f01729f035412f7421528"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "aether-ui-2.3.0-sources.jar",
+          "url": "aether-ui-2.3.0-sources.jar",
+          "size": 480566,
+          "sha512": "3d78714d6611516f8c825e702ef9bb061f0e25b1ac2342ce837d7ab4c87f8c8b3462e69160a1abaa7a26e20d6a8e3e0499c1edf1d722e3ee4d7cce8d626c1e1e",
+          "sha256": "12bcab85b428b997b08632e1ab5489952dd8e071cc6ced2873e722dc8b9ea3c2",
+          "sha1": "d5d4a9c379bc2c8a68b6bcabc99376c3cbbbed6e",
+          "md5": "89515b0fc529ee18ba6cf8d297f6e8c3"
+        }
+      ]
+    }
+  ]
+}

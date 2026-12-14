@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "aether-counter",
+  "version": "1.0.0",
+  "name": "Aether Counter Example",
+  "environment": "client",
+  "license": "MIT",
+  "entrypoints": { "client": ["example.CounterClient"] },
+  "depends": {
+    "minecraft": "${minecraft}", "java": ">=25", "fabricloader": ">=0.20.1",
+    "fabric-api": ">=0.169.0", "aether-ui": "^2.3.0"
+  }
+}

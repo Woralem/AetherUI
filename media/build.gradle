@@ -1,0 +1,47 @@
+import java.security.MessageDigest
+
+// This optional task runs only on Windows. No WebView binaries are required to build the UI library.
+def sdk = layout.projectDirectory.file('.local/webview.zip')
+def sdkVersion = '1.0.4402.50'
+def playerDir = layout.buildDirectory.dir('media/aether-media')
+def fetch = tasks.register('webviewSdk') {
+    outputs.file sdk
+    doLast {
+        File file = sdk.asFile
+        file.parentFile.mkdirs()
+        if (!file.exists()) {
+            new URI("https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/${sdkVersion}/microsoft.web.webview2.${sdkVersion}.nupkg").toURL().withInputStream { input ->
+                file.withOutputStream { output -> output << input }
+            }
+        }
+        def sha = MessageDigest.getInstance('SHA-256').digest(file.bytes).encodeHex().toString()
+        if (sha != 'ce932a5fc2e49a050839434eec3d31f8ff0b7cb8e2ffcc79cb541b256f4b1f2b')
+            throw new GradleException('WebView2 SDK digest mismatch')
+    }
+}
+
+tasks.register('mediaSdkFiles', Sync) {
+    dependsOn fetch
+    into playerDir
+    from(zipTree(sdk)) {
+        include 'lib/net462/Microsoft.Web.WebView2.Core.dll', 'lib/net462/Microsoft.Web.WebView2.WinForms.dll'
+        include 'runtimes/win-x64/native/WebView2Loader.dll', 'LICENSE.txt', 'NOTICE.txt'
+        eachFile { path = name }
+        includeEmptyDirs = false
+    }
+    from('media/index.html') { into 'site' }
+    from('LICENSE') { rename { 'LICENSE-Aether' } }
+    preserve { include 'AetherMedia.exe' }
+}
+
+tasks.register('mediaWindows', Exec) {
+    dependsOn 'mediaSdkFiles'
+    def dir = playerDir.get().asFile
+    workingDir dir
+    inputs.files('media/Player.cs', 'media/app.manifest', sdk)
+    outputs.file new File(dir, 'AetherMedia.exe')
+    executable = "${System.getenv('WINDIR')}/Microsoft.NET/Framework64/v4.0.30319/csc.exe"
+    args '/nologo', '/platform:x64', '/target:winexe', '/optimize+', '/out:AetherMedia.exe',
+        '/reference:Microsoft.Web.WebView2.Core.dll', '/reference:Microsoft.Web.WebView2.WinForms.dll',
+        "/win32manifest:${file('media/app.manifest')}", file('media/Player.cs')
+}

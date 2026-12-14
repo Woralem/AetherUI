@@ -1,0 +1,134 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'maven-publish'
+}
+
+def target = providers.gradleProperty('mc').getOrElse(project.minecraft_version)
+if (!(target in ['26.3', '26.4'])) throw new GradleException("Unsupported Minecraft ${target}")
+def apiVersion = project.fabric_api_version + '+' + target
+def profileDir = providers.gradleProperty('clientDir').getOrElse(target == '26.3' ? 'run' : 'run/26.4')
+version = project.mod_version + (target == '26.3' ? '' : '+mc' + target)
+group = 'dev.aetherui'
+layout.buildDirectory = file(target == '26.3' ? 'build' : 'build/mc' + target)
+
+apply from: 'media/build.gradle'
+
+sourceSets {
+    atlas
+    main.java.srcDir "src/mc${target}/java"
+    demo {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+    test {
+        compileClasspath += sourceSets.demo.output
+        runtimeClasspath += sourceSets.demo.output
+    }
+}
+
+def atlasDir = layout.buildDirectory.dir('generated/atlas')
+def bakeAtlas = tasks.register('bakeAtlas', JavaExec) {
+    classpath = sourceSets.atlas.runtimeClasspath
+    mainClass = 'BakeAtlas'
+    def fonts = file('src/atlas/data')
+    inputs.dir(fonts)
+    outputs.dir(atlasDir)
+    args fonts, atlasDir.get().asFile
+    systemProperty 'java.awt.headless', 'true'
+}
+processResources { from(bakeAtlas) }
+
+loom {
+    mods {
+        "aether-ui" { sourceSet sourceSets.main }
+        "aether-demo" { sourceSet sourceSets.demo }
+    }
+    runs {
+        client {
+            source sourceSets.demo
+            runDir profileDir
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${target}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    demoImplementation "net.fabricmc.fabric-api:fabric-api:${apiVersion}"
+    testImplementation platform('org.junit:junit-bom:5.12.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(ProcessResources).configureEach {
+    def modVersion = project.version.toString()
+    inputs.property 'version', modVersion
+    inputs.property 'minecraft', target
+    filesMatching('fabric.mod.json') { expand 'version': modVersion, 'minecraft': target }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+}
+
+tasks.withType(Jar).configureEach {
+    from('LICENSE') { rename { 'LICENSE_aether-ui' } }
+}
+
+tasks.register('demoJar', Jar) {
+    archiveBaseName = 'aether-demo'
+    from sourceSets.demo.output
+}
+
+assemble.dependsOn demoJar
+publishing {
+    repositories {
+        maven {
+            name = 'bundle'
+            url = layout.buildDirectory.dir('repo')
+        }
+    }
+    publications {
+        ui(MavenPublication) {
+            from components.java
+            pom {
+                name = 'Aether UI'
+                description = 'Client UI rendering library for Minecraft on Fabric'
+                licenses {
+                    license {
+                        name = 'MIT'
+                        url = 'https://opensource.org/license/mit/'
+                    }
+                    license {
+                        name = 'SIL Open Font License 1.1 (Inter only)'
+                        url = 'https://openfontlicense.org/'
+                    }
+                }
+            }
+        }
+    }
+}
+
+tasks.register('installMediaDev', Copy) {
+    dependsOn 'mediaWindows'
+    from layout.buildDirectory.dir('media/aether-media')
+    into "${profileDir}/aether-media"
+}
+
+test {
+    useJUnitPlatform()
+    systemProperty 'java.awt.headless', 'true'
+    doFirst { systemProperty 'example.classpath', classpath.asPath }
+    systemProperty 'preview.dir', layout.buildDirectory.dir('previews').get().asFile
+    outputs.dir layout.buildDirectory.dir('previews')
+    testLogging {
+        events 'passed', 'failed'
+        showStandardStreams = true
+    }
+}

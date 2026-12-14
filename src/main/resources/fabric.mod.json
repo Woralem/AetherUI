@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "aether-ui",
+  "version": "${version}",
+  "name": "Aether UI",
+  "description": "Client library for declarative UI, batched graphics, movable screens and RGBA streams.",
+  "mixins": [ "aether-ui.mixins.json" ],
+  "license": "MIT",
+  "environment": "client",
+  "depends": { "fabricloader": ">=0.20.1", "minecraft": "${minecraft}", "java": ">=25" }
+}

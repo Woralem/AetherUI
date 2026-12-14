@@ -1,0 +1,93 @@
+# Aether UI 2.3
+
+Клиентская библиотека для Minecraft Java на Fabric. Декларативные окна, шрифт Inter, собственный вывод текста и фигур, анимации, редактируемые поля, списки и видеотекстуры. В демомоде есть визуальный редактор **Aether Studio** и интерактивная галерея.
+
+В 2.3 геометрия хранится в GPU-буфере, а размытие использует уменьшенные текстуры. Появились адаптивные строки, наследуемые палитры, горячая перезагрузка, пружины, анимационные последовательности, маски, кернинг и профилировщик. Смотрите [краткое руководство](docs/LAB.md) и [план развития](ROADMAP.md).
+
+**Игрокам** — [установка и управление](docs/INSTALL.md). Откройте **K → Studio → Aether Lab** для эффектов и измерений или **K → Studio → Компоненты** для галереи. Для экономии ресурсов выключите «Стекло». Дополнительный плеер нужен только для YouTube.
+
+**Пример рынка** — **K → Studio → Цены**. [Страница незеритового слитка](docs/MARKET.md) показывает предмет из клиента, историю цен и таблицу с выбором лота. Данные загружаются из локального примера.
+
+**Разработчикам** — [компоненты и события](docs/COMPONENTS.md), [галерея и примеры](docs/WIDGETS.md), [шейдеры, SVG и кэш](docs/GRAPHICS.md), [низкоуровневый API и Java2D](docs/API.md), [рабочий проект счётчика](example/src/main/java/example/CounterClient.java). Для продолжения разработки движка есть [состояние проекта](docs/STATUS.md), [журнал](docs/DEVELOPMENT.md), [архитектурные решения](docs/DECISIONS.md) и [результаты замеров](docs/PERFORMANCE.md).
+
+## Подключение
+
+Нужны Java 25, Fabric Loader 0.20.1 и подходящий для вашей версии Minecraft Fabric Loom. Используйте одну строку таблицы. У 26.4 другой API текстур, поэтому поставляются две сборки.
+
+| Minecraft | Зависимость Maven | Файл в папке mods |
+| --- | --- | --- |
+| 26.3 | `dev.aetherui:aether-ui:2.3.0` | `aether-ui-2.3.0.jar` |
+| 26.4 | `dev.aetherui:aether-ui:2.3.0+mc26.4` | `aether-ui-2.3.0+mc26.4.jar` |
+
+Скопируйте папку `repo` из SDK рядом с вашим `build.gradle`. Там находятся оба артефакта с POM, метаданными Gradle и исходниками. Внешняя публикация не требуется.
+
+```groovy
+repositories {
+    maven {
+        url = uri('repo')
+        content { includeGroup 'dev.aetherui' }
+    }
+}
+dependencies {
+    implementation 'dev.aetherui:aether-ui:2.3.0'
+}
+```
+
+Либо поместите подходящий JAR в папку `libs` и используйте `implementation files('libs/aether-ui-2.3.0.jar')` для 26.3. В проекте с раздельными наборами исходников используйте `clientImplementation`. В объект `depends` вашего `fabric.mod.json` добавьте `"aether-ui": "^2.3.0"`. Для установки игроку понадобится JAR ядра в папке `mods`. Размещайте UI только в клиентском коде.
+
+## Первое окно
+
+```java
+import dev.aetherui.client.ui.*;
+import static dev.aetherui.client.ui.Ui.*;
+import net.minecraft.client.gui.screens.Screen;
+
+public final class Counter extends UiScreen {
+    public Counter(Screen parent) {
+        super("Счётчик", 400, 220, parent);
+        var count = State.of(0);
+        content(column(
+            label("Счётчик").font(18, true, 0xffb7c5ff),
+            label(() -> "Нажатий  " + count.get()).font(26, true, 0xffffffff).grow(1),
+            button("Добавить", () -> count.set(count.get() + 1)).primary()
+        ).padding(24).gap(12).gradient(0xff282441, 0xff151524, 22));
+    }
+}
+```
+
+В обработчике клиентского события вызовите `client.gui.setScreen(new Counter(client.gui.screen()))`. Окно можно двигать, изменять в размере и закрывать по Esc. Изменение `count` обновляет команды зависимой подписи. Атлас шрифта включён в JAR, а скругления вычисляет шейдер. Во время работы такого окна Java2D не вызывается.
+
+## Модули
+
+| Часть проекта | Содержимое |
+| --- | --- |
+| `src/main` | Ядро, компоненты, ввод, графика, UiCanvas, потоки RGBA. Нет своей точки входа, клавиш, сети и зависимости от Fabric API. |
+| `src/atlas` | Готовые страницы Inter MTSDF и метрики с кернингом. Gradle упаковывает их без внешних инструментов. |
+| `src/mc26.3`, `src/mc26.4` | Версионные адаптеры экранов и вывода |
+| `src/demo` | Prism Drop, Studio, Aether Lab, рынок, галерея, медиапанель, HUD и автономный источник кадров. Для запуска нужен Fabric API. |
+| `media` | Дополнительный плеер Windows x64 с WebView2 |
+| `example` | Отдельный Fabric-проект, подключающий библиотеку через Maven |
+
+## Сборка из исходников
+
+Нужен JDK 25 с модулем `java.desktop`. Для первой сборки потребуется сеть. В Windows запускайте команды из корня SDK. На Linux и macOS используйте `sh ./gradlew`. Для 26.4 добавляйте аргумент `"-Pmc=26.4"`. Без него собирается 26.3.
+
+| Команда | Результат |
+| --- | --- |
+| `.\gradlew.bat build` | Тесты, ядро, исходники и демо в `build/libs` |
+| `.\gradlew.bat build "-Pmc=26.4"` | Та же сборка в `build/mc26.4/libs` |
+| `.\gradlew.bat runClient` | Открывает клиент с демо в профиле разработки |
+| `.\gradlew.bat publishUiPublicationToBundleRepository` | Репозиторий текущей сборки в `build/repo` или `build/mc26.4/repo` |
+| `.\gradlew.bat -p example build` | Сборка внешнего мода из локального репозитория сборки или готового `repo` SDK |
+| `.\gradlew.bat -p example runClient` | Клиент с примером счётчика, нажмите K на главном экране |
+| `.\gradlew.bat publishToMavenLocal` | Установка ядра в локальный Maven текущего пользователя |
+| `.\gradlew.bat mediaWindows` | Плеер для Windows x64 |
+| `.\gradlew.bat installMediaDev` | Сборка и копирование плеера в `run/aether-media` либо в `run/26.4/aether-media` |
+
+Команда `clean` для 26.3 очищает общий каталог `build`, включая результаты 26.4. При подготовке обеих версий сначала выполните очистку и сборку 26.3, затем собирайте 26.4. Запускайте задачи разных версий последовательно, у них общий каталог проекта и кэш Gradle.
+
+Для сборки плеера нужны Windows x64 и компилятор .NET Framework в каталоге Framework64. Задача загружает Microsoft.Web.WebView2 1.0.4402.50 из NuGet и проверяет SHA-256 пакета. Для воспроизведения нужен установленный WebView2 Runtime.
+
+## Лицензии
+
+Код Aether UI, демо, пример и исходники плеера распространяются по [MIT](LICENSE). Шрифты Inter и данные их атласа имеют [SIL OFL 1.1](src/main/resources/assets/aether-ui/fonts/OFL.txt). Gradle Wrapper и Fabric API распространяются по Apache 2.0. В бинарной поставке плеера для компонентов Microsoft приложены отдельные `LICENSE.txt` и `NOTICE.txt`. Исходники и файлы игры Minecraft в SDK не входят.

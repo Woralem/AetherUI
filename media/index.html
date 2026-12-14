@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aether Media</title>
+<style>
+html,body,#player { width:100%; height:100%; margin:0; padding:0; border:0; overflow:hidden; background:#080914 }
+body { font:16px system-ui; color:#eae9ff }
+</style>
+</head>
+<body>
+<div id="player"></div>
+<script>
+"use strict";
+const id = location.hash.slice(1);
+const report = value => window.chrome.webview.postMessage(value);
+const timer = setTimeout(() => report("TIMEOUT"), 18000);
+window.onYouTubeIframeAPIReady = function () {
+  if (!/^[a-zA-Z0-9_-]{11}$/.test(id)) return;
+  new YT.Player("player", {
+    host: "https://www.youtube-nocookie.com",
+    videoId: id, width:"100%", height:"100%",
+    playerVars: { origin:location.origin, playsinline:1, fs:0, autoplay:0, controls:1 },
+    events: {
+      onReady() { clearTimeout(timer); report("READY"); },
+      onStateChange(e) {
+        if (e.data === 1) report("PLAYING");
+        if (e.data === 2) report("PAUSED");
+        if (e.data === 0) report("ENDED");
+      },
+      onError(e) { clearTimeout(timer); report("ERROR " + e.data); }
+    }
+  });
+};
+const tag = document.createElement("script");
+tag.src = "https://www.youtube.com/iframe_api";
+tag.onerror = () => { clearTimeout(timer); report("NETWORK"); };
+document.head.append(tag);
+</script>
+</body>
+</html>
