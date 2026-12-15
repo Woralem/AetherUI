@@ -112,7 +112,13 @@ public final class Ui {
         List<Action> context = List.of();
         Supplier<String> payload;
         Consumer<String> drop;
-        long version;
+        long version,paints,lastPaint;
+        float offsetX,offsetY;
+        /** Translate the subtree, including hit bounds, leaving siblings in their flow positions. */
+        public Node offset(float x,float y){
+            if(!Float.isFinite(x)||!Float.isFinite(y))throw new IllegalArgumentException("Invalid offset");
+            offsetX=x;offsetY=y;return this;
+        }
         public Node tooltip(String text) { tooltip=text; return this; }
         public Node context(Action... actions) { context=List.of(actions); return this; }
         public Node drag(Supplier<String> value) { payload=value; return this; }

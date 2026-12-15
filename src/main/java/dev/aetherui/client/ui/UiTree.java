@@ -22,7 +22,7 @@ final class UiTree {
     private Node pointed;
     private int downRow;
     private boolean scrolling;
-    boolean keyboardFocus;
+    boolean keyboardFocus,markChanges;
     private float scrollGrab;
     private long lastTime, blinkStart;
     private boolean caret;

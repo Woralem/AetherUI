@@ -24,6 +24,8 @@ public final class SettingsScreen extends UiScreen {
             range("scale",t("Масштаб","Scale"),50,150,100),
             flag("labels",t("Подписи","Labels"),true),
             flag("sounds",t("Звуки","Sounds"),false));
+        developerTools(true,ru);profiler().enabled(true);
+        form=live.poll(form);
         if(Files.exists(values))try(var in=Files.newBufferedReader(values)){
             var p=new Properties();p.load(in);form.load(p);
         }catch(IOException|IllegalArgumentException e){message.set(t("Ошибка чтения настроек","Invalid settings"));}
@@ -37,7 +39,7 @@ public final class SettingsScreen extends UiScreen {
                 .align(Align.CENTER).height(40),
             label(()->!live.error().get().isEmpty()?t("Проверьте aether-form.json","Check aether-form.json"):
                 message.get().isBlank()?t("Локальный пример формы","Local sample form"):message.get()).font(14,false,GRAPHITE.muted()).height(20),
-            form.grid(360).grow(1),
+            form.grid(336).grow(1),
             row(button("JSON",this::writeSchema).width(84),
                 button(t("Сброс","Reset"),form::reset).width(96),spacer(),
                 button(t("Сохранить","Save"),this::save).width(144).primary()).gap(8).height(40)

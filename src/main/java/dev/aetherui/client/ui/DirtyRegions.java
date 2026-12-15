@@ -46,6 +46,8 @@ final class DirtyRegions {
         }
         private void paint(GpuCanvas c,UiTree tree,Node n,State<Integer> accent,boolean caret) {
             c.region(region,revision,part->{
+                n.paints++;
+                if(tree.markChanges)n.lastPaint=System.nanoTime();
                 boolean measure=tree.profiler!=null && tree.profiler.enabled();
                 long start=measure?System.nanoTime():0;
                 reads.track(()->{

@@ -6,6 +6,8 @@ import dev.aetherui.client.ui.Ui.*;
 public final class Flex {
     private Flex() {}
     public static void layout(Node parent, Bounds area) {
+        if(parent.offsetX!=0||parent.offsetY!=0)
+            area=new Bounds(area.x()+parent.offsetX,area.y()+parent.offsetY,area.w(),area.h());
         parent.box = area;
         int count = 0;
         for(Node n:parent.children)if(n.displayed) count++;

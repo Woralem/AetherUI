@@ -35,6 +35,7 @@ public final class LabScreen extends UiScreen {
 
     public LabScreen(Screen parent,State<Boolean> glass,boolean ru) {
         super("Aether Lab",940,632,parent,WINDOW);
+        developerTools(true,ru);
         this.glass=glass;this.ru=ru;
         mode.set(glass.get()?(quality==Backdrop.Quality.FAST?1:2):0);lastMode=mode.get();
         blurQuality(quality);
@@ -105,7 +106,7 @@ public final class LabScreen extends UiScreen {
         float x=b.x(),y=b.midY();
         c.mask(MARK,x,y-16,32,32,p->p.rect(x,y-16,32,32,0,WHITE));
         c.text("Aether Lab",x+44,y,26,false,WHITE);
-        c.text("2.5",x+196,y,16,false,MUTED);
+        c.text("2.6",x+196,y,16,false,MUTED);
         if(b.w()>470)c.text(custom.error().isEmpty()?t("Тема активна","Theme active"):t("Ошибка в теме","Invalid theme"),
             x+b.w()-148,y,14,false,custom.error().isEmpty()?MUTED:0xffff987e);
     }

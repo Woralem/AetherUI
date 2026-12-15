@@ -19,6 +19,35 @@ public class UiScreen extends OverlayScreen {
     private long revision,lastFrame;
     private final UiProfiler profiler;
     private int viewport,modalWidth;
+    private UiInspector inspector;
+    private boolean tools,toolsRu,inspecting,inspectorLeft;
+    public UiScreen developerTools(boolean enabled,boolean russian){
+        tools=enabled;toolsRu=russian;
+        if(!enabled){
+            if(inspecting)dismissModal();
+            if(inspector!=null)inspector.highlightChanges(false);
+        }
+        return this;
+    }
+    public UiInspector inspect(){
+        if(tree==null)throw new IllegalStateException("No UI mounted");
+        if(inspector==null)inspector=new UiInspector(behind==null?tree:behind);
+        return inspector;
+    }
+    public void toggleInspector(){
+        if(inspecting){dismissModal();return;}
+        if(tree==null||behind!=null||viewport<312||designHeight<440)return;
+        int w=Math.min(332,viewport),h=Math.min(556,designHeight);
+        modal(inspect().panel(this,toolsRu),w,h);
+        inspecting=true;
+        tree.layout.layout(new Ui.Bounds(inspectorLeft?0:viewport-w,(designHeight-h)/2f,w,h),false);
+    }
+    void swapInspectorSide(){
+        inspectorLeft=!inspectorLeft;
+        var b=tree.layout.area();
+        tree.layout.layout(new Ui.Bounds(inspectorLeft?0:viewport-b.w(),b.y(),b.w(),b.h()),false);
+        tree.touch();
+    }
     private Spring transitions;
     private final Spring.Value enter=new Spring.Value(1);
     private UiTree outgoing;
@@ -43,7 +72,7 @@ public class UiScreen extends OverlayScreen {
     }
     public UiScreen content(Ui.Node root) {
         outgoing=transitions!=null && effects.get() && behind==null?tree:null;
-        behind=null;
+        behind=null;inspector=null;inspecting=false;
         tree=create(root);
         enter.snap(transitions!=null && effects.get()?0:1);
         lastFrame=System.nanoTime();
@@ -96,6 +125,7 @@ public class UiScreen extends OverlayScreen {
     }
     public void dismissModal() {
         if(behind==null)return;
+        inspecting=false;
         tree=behind;
         behind=null;
         tree.touch();
@@ -131,7 +161,7 @@ public class UiScreen extends OverlayScreen {
                 behind.layout.layout(new Ui.Bounds(0,0,actual,designHeight),false);
                 var old=tree.layout.area();
                 float width=Math.min(actual,modalWidth);
-                tree.layout.layout(new Ui.Bounds((actual-width)/2,old.y(),width,old.h()),false);
+                tree.layout.layout(new Ui.Bounds(inspecting?(inspectorLeft?0:actual-width):(actual-width)/2,old.y(),width,old.h()),false);
             } else tree.layout.layout(new Ui.Bounds(0,0,actual,designHeight),effects.get());
             tree.popups.close();tree.popups.width=actual;revision++;
         }
@@ -149,17 +179,20 @@ public class UiScreen extends OverlayScreen {
         if (!minecraft.isWindowActive() && (tree.focus != null || tree.pressed != null || tree.popups.active())) tree.reset();
         float x = active ? (float)localX(minecraft.mouseHandler.getScaledXPos(host)) : -1;
         float y = active ? (float)localY(minecraft.mouseHandler.getScaledYPos(host)) : -1;
+        if(inspector!=null&&inspector.refresh(now))revision++;
         if (tree.update(x,y,now)) revision++;
         if (tree.hot != null) gui.requestCursor(tree.hot.edit != null ? CursorTypes.IBEAM : CursorTypes.POINTING_HAND);
         batch.draw(gui, (float) frame().w()*scale()/viewport, revision, c -> {
             if(behind!=null) {
                 behind.paint(c);
-                c.rect(0,0,viewport,designHeight,22,0xb7060816);
+                if(inspecting)inspector.paint(c,now,true);
+                else c.rect(0,0,viewport,designHeight,22,0xb7060816);
             }
             float t=Math.clamp(enter.get(),0,1);
             if(outgoing!=null)c.layer(-12*t,0,1-t,outgoing::paint);
             if(t<1)c.layer(0,0,t,tree::paint);
             else tree.paint(c);
+            if(behind==null&&inspector!=null)inspector.paint(c,now,false);
         });
         if(profiler.enabled())profiler.record(System.nanoTime()-now);
     }
@@ -190,6 +223,9 @@ public class UiScreen extends OverlayScreen {
     }
     @Override public boolean keyPressed(KeyEvent e) {
         if (tree != null) {
+            if(tools && e.key()==com.mojang.blaze3d.platform.InputConstants.KEY_F8){
+                toggleInspector();return true;
+            }
             if(tree.popups.active()) return e.isPaste() ? tree.type(minecraft.keyboardHandler.getClipboard()) :
                 tree.key(e.key(),e.hasShiftDown());
             if(tree.focus!=null && tree.focus.control instanceof ColorPicker && e.isPaste())
