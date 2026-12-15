@@ -2,38 +2,90 @@
 
 **Fabric · Minecraft 26.3 и 26.4 · Java 25 · MIT**
 
-[Скачать 3.0.0](https://github.com/Woralem/AetherUI-2.3.0-SDK/releases/tag/v3.0.0) · [История выпусков](CHANGELOG.md) · [Сборки и тесты](https://github.com/Woralem/AetherUI-2.3.0-SDK/actions/workflows/build.yml) · [Вклад в проект](CONTRIBUTING.md)
+[Скачать 3.0.0](https://github.com/Woralem/AetherUI/releases/tag/v3.0.0) · [Галерея](#галерея) · [Подключение](#подключение) · [Первое окно](#первое-окно) · [Сборки и тесты](https://github.com/Woralem/AetherUI/actions/workflows/build.yml)
 
-Клиентская библиотека для Minecraft Java на Fabric. Декларативные окна, шрифт Inter, собственный вывод текста и фигур, анимации, редактируемые поля, списки и видеотекстуры. В демомоде есть визуальный редактор **Aether Studio** и интерактивная галерея.
+Aether UI — клиентская Java-библиотека для создания меню поверх Minecraft. Вы описываете компоненты и их состояние, а Aether рассчитывает раскладку, обрабатывает ввод и рисует интерфейс на GPU. Шрифт Inter, скругления, тени и размытие фона можно сочетать с моделями предметов и портретом игрока.
+
+[![Aether Gallery в Minecraft 26.4. Кольцевая диаграмма, вкладки и боковая панель поверх размытого фона](.github/preview/gallery.png)](.github/preview/gallery.png)
+
+## Быстрый старт
 
 | Задача | Что скачать |
 | --- | --- |
-| Попробовать меню и демо | [Комплект 26.3](https://github.com/Woralem/AetherUI-2.3.0-SDK/releases/download/v3.0.0/AetherUI-3.0.0-MC26.3-Windows-x64.zip) или [комплект 26.4](https://github.com/Woralem/AetherUI-2.3.0-SDK/releases/download/v3.0.0/AetherUI-3.0.0-MC26.4-Windows-x64.zip) |
-| Подключить к своему моду | [SDK 3.0.0 с примером, документацией и Maven](https://github.com/Woralem/AetherUI-2.3.0-SDK/releases/download/v3.0.0/AetherUI-3.0.0-SDK.zip) |
-| Установить только ядро | [JAR 26.3](https://github.com/Woralem/AetherUI-2.3.0-SDK/releases/download/v3.0.0/aether-ui-3.0.0.jar) или [JAR 26.4](https://github.com/Woralem/AetherUI-2.3.0-SDK/releases/download/v3.0.0/aether-ui-3.0.0%2Bmc26.4.jar) |
+| Попробовать меню и демо | [Комплект 26.3](https://github.com/Woralem/AetherUI/releases/download/v3.0.0/AetherUI-3.0.0-MC26.3-Windows-x64.zip) или [комплект 26.4](https://github.com/Woralem/AetherUI/releases/download/v3.0.0/AetherUI-3.0.0-MC26.4-Windows-x64.zip) |
+| Подключить к своему моду | [SDK 3.0.0 с примером, документацией и Maven](https://github.com/Woralem/AetherUI/releases/download/v3.0.0/AetherUI-3.0.0-SDK.zip) |
+| Установить только ядро | [JAR 26.3](https://github.com/Woralem/AetherUI/releases/download/v3.0.0/aether-ui-3.0.0.jar) или [JAR 26.4](https://github.com/Woralem/AetherUI/releases/download/v3.0.0/aether-ui-3.0.0%2Bmc26.4.jar) |
 
-![Таблица с миллионом строк и интерактивным графиком в Minecraft 26.4](.github/preview/data.png)
+[Установите демомод](docs/INSTALL.md) и нажмите **K → Studio → Компоненты**. На вкладке «Обзор» переключите вид диаграммы и попробуйте отключить «Стекло», чтобы сравнить фон. Дополнительный плеер нужен только для YouTube.
+
+## Галерея
+
+Снимки сделаны в Minecraft 26.3 и 26.4 с Aether UI 3.0. Нажмите на снимок, чтобы рассмотреть детали.
+
+| [История цен](docs/MARKET.md) | [Инвентарь](docs/MINECRAFT.md) |
+| --- | --- |
+| [![Незеритовый слиток, цены в алмазах и подсказка с медианой и минимумом](.github/preview/market.png)](.github/preview/market.png) | [![Портрет игрока и восемь слитков после переноса в ячейку 24](.github/preview/inventory.png)](.github/preview/inventory.png) |
+| Откройте **Studio → Цены**. Нажмите на график, чтобы закрепить точку. Цены и лоты взяты из локального примера. | В мире откройте **Studio → Ещё → Инвентарь**. Перетащите стопку между слотами. Меняется только копия инвентаря. |
+
+| [Aether Studio](docs/INSPECTOR.md) | [Aether Lab](docs/LAB.md) |
+| --- | --- |
+| [![Редактор панели звука с палитрой, отступами и предпросмотром](.github/preview/studio.png)](.github/preview/studio.png) | [![Кривая пружинной анимации, тема Lagoon и график профилировщика](.github/preview/lab.png)](.github/preview/lab.png) |
+| Измените заголовок и палитру панели звука. Нажмите «Копировать Java», чтобы получить исходный код окна. Клавиша **F8** откроет дерево компонентов. | В **Aether Lab** выберите тему, сравните режимы размытия и откройте «По узлам», чтобы увидеть затраты отдельных компонентов. |
 
 <details>
-<summary>Пример адаптивной компоновки</summary>
+<summary><strong>Цвет, тени, SVG и Markdown</strong></summary>
 
-Один и тот же счётчик из [Counter.java](example/src/main/java/example/Counter.java) при двух размерах окна. После сужения кнопки переходят в колонку, а выбранная тема и число нажатий остаются в состоянии экрана.
+| Цвет и тени | Текст и фото |
+| --- | --- |
+| [![Палитра HEX, RGB, HSV и прозрачности с предпросмотром цветной тени](.github/preview/color.png)](.github/preview/color.png) | [![Векторный пейзаж и прокручиваемый документ Markdown с цитатой и кодом](.github/preview/svg.png)](.github/preview/svg.png) |
 
-<img src=".github/preview/wide.png" alt="Широкое окно в теме Graphite" width="49%"> <img src=".github/preview/narrow.png" alt="Узкое окно в теме Lagoon" width="49%">
+Откройте **Компоненты → Цвет и тени**, введите HEX-код и настройте рассеивание и смещение тени. В разделе **Текст и фото** увеличьте SVG колёсиком, переместите рисунок мышью и нажмите **Home**, чтобы вернуть исходный масштаб.
+
+[Код галереи](src/demo/java/dev/aetherui/client/screen/GalleryScreen.java) · [Графический API](docs/GRAPHICS.md)
 
 </details>
 
-Начните с [интерактивного справочника](site/index.html) в распакованном SDK или с [перехода на 3.0](docs/MIGRATION.md). В [примере на 26 строк](example/src/main/java/example/Counter.java) есть адаптивная раскладка, сохранение положения, переключение темы и анимаций. [План развития](ROADMAP.md) и [решения](docs/DECISIONS.md) описывают границы версии.
+<details>
+<summary><strong>Поиск, перетаскивание и контекстное меню</strong></summary>
 
-В **Studio → Ещё** находятся [инспектор по F8 и файлы проектов](docs/INSPECTOR.md), [форма по JSON](docs/FORMS.md), [инвентарь в мире](docs/MINECRAFT.md) и [таблица на миллион строк с GIF](docs/DATA.md). Для результатов теста доступен [локальный просмотрщик CSV](site/gpu.html).
+| Поиск по списку | Перенос между компонентами |
+| --- | --- |
+| [![Открытый список шрифтов с фильтром по введённой букве](.github/preview/select.png)](.github/preview/select.png) | [![Уведомление о переносе и меню с действиями «Очистить» и «Помощь»](.github/preview/context.png)](.github/preview/context.png) |
 
-**Замеры на видеокарте** — [тестовый сценарий, OpenGL, Vulkan и CSV](docs/GPU-TEST.md).
+Откройте **Компоненты → Ввод и выбор**. Начните вводить название шрифта и нажмите **Enter**. Перетащите текст с левой кнопки на правую, затем нажмите на неё правой кнопкой мыши.
 
-**Игрокам** — [установка и управление](docs/INSTALL.md). Откройте **K → Studio → Aether Lab** для эффектов и измерений или **K → Studio → Компоненты** для галереи. Для экономии ресурсов выключите «Стекло». Дополнительный плеер нужен только для YouTube.
+[Примеры обработчиков событий](docs/WIDGETS.md)
 
-**Пример рынка** — **K → Studio → Цены**. [Страница незеритового слитка](docs/MARKET.md) показывает предмет из клиента, историю цен и таблицу с выбором лота. Данные загружаются из локального примера.
+</details>
 
-**Разработчикам** — [компоненты и события](docs/COMPONENTS.md), [галерея и примеры](docs/WIDGETS.md), [шейдеры, SVG и кэш](docs/GRAPHICS.md), [низкоуровневый API и Java2D](docs/API.md), [рабочий проект счётчика](example/src/main/java/example/CounterClient.java). Для продолжения разработки движка есть [состояние проекта](docs/STATUS.md), [журнал](docs/DEVELOPMENT.md), [архитектурные решения](docs/DECISIONS.md) и [результаты замеров](docs/PERFORMANCE.md).
+<details>
+<summary><strong>Форма из JSON и таблица на миллион строк</strong></summary>
+
+| [Форма настроек](docs/FORMS.md) | [Данные и GIF](docs/DATA.md) |
+| --- | --- |
+| [![Поля профиля, масштаба, подписей и звука в сетке из двух колонок](.github/preview/form.png)](.github/preview/form.png) | [![Виртуальная таблица с миллионом строк и график цены выбранной записи](.github/preview/data.png)](.github/preview/data.png) |
+
+Оба примера находятся в **Studio → Ещё**. В форме нажмите **JSON**, измените подпись в `config/aether-form.json` и сохраните файл. В таблице выберите строку и нажмите **End**, чтобы перейти к последней записи. График обновляется вместе с выбором.
+
+</details>
+
+<details>
+<summary><strong>Адаптивная раскладка и смена темы</strong></summary>
+
+| Широкое окно · Graphite | Узкое окно · Lagoon |
+| --- | --- |
+| [![Кнопки счётчика стоят в ряд, выбрана тема Graphite](.github/preview/wide.png)](.github/preview/wide.png) | [![Кнопки в колонке, фокус на переключателе Lagoon, значение счётчика сохранено](.github/preview/narrow.png)](.github/preview/narrow.png) |
+
+В [примере на 26 строк](example/src/main/java/example/Counter.java) вызов `.stackBelow(400)` перестраивает кнопки в колонку, когда им не хватает места. Смена темы и размера окна сохраняет значение счётчика.
+
+</details>
+
+## Документация
+
+- Начните с [перехода на 3.0](docs/MIGRATION.md), [интерактивного справочника](site/index.html) в распакованном SDK или [готового мода](example/src/main/java/example/CounterClient.java).
+- Изучите [компоненты и события](docs/COMPONENTS.md), [примеры виджетов](docs/WIDGETS.md), [шейдеры и кэш](docs/GRAPHICS.md), [низкоуровневый API и Java2D](docs/API.md).
+- Для замеров OpenGL и Vulkan используйте [тестовый сценарий](docs/GPU-TEST.md), [локальный просмотрщик CSV](site/gpu.html) и [результаты замеров](docs/PERFORMANCE.md).
+- [История выпусков](CHANGELOG.md) · [Текущий статус](docs/STATUS.md) · [План](ROADMAP.md) · [Журнал](docs/DEVELOPMENT.md) · [Архитектурные решения](docs/DECISIONS.md) · [Как внести вклад](CONTRIBUTING.md)
 
 ## Подключение
 
