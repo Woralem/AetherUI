@@ -1,0 +1,63 @@
+name: Build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Fabric 26.3 and 26.4
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+      - name: Verify Gradle wrapper
+        shell: pwsh
+        run: |
+          if ((Get-FileHash gradle/wrapper/gradle-wrapper.jar).Hash -ne '3b8a25775a69158b5ad2b1d17a80a88dc7b40a352a73eb27d06c612a7ce68e98') {
+            throw 'Gradle wrapper SHA-256 differs from the pinned distribution'
+          }
+      - name: Test core and demo for 26.3
+        run: .\gradlew.bat build publishUiPublicationToBundleRepository --console=plain
+      - name: Compile consumer for 26.3
+        run: .\gradlew.bat -p example clean build --console=plain
+      - name: Test core and demo for 26.4
+        run: .\gradlew.bat build publishUiPublicationToBundleRepository "-Pmc=26.4" --console=plain
+      - name: Compile consumer for 26.4
+        run: .\gradlew.bat -p example clean build "-Pmc=26.4" --console=plain
+      - name: Build optional Windows player
+        run: .\gradlew.bat mediaWindows --console=plain
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-reports
+          path: |
+            build/reports/tests/test/
+            build/mc26.4/reports/tests/test/
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Upload library and demo JARs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aether-ui-jars
+          path: |
+            build/libs/*.jar
+            build/mc26.4/libs/*.jar
+          retention-days: 7
+          if-no-files-found: error

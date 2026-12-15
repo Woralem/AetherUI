@@ -1,6 +1,27 @@
-# Aether UI 3.0
+# Aether UI
+
+**Fabric · Minecraft 26.3 и 26.4 · Java 25 · MIT**
+
+[Скачать 3.0.0](https://github.com/Woralem/AetherUI-2.3.0-SDK/releases/tag/v3.0.0) · [История выпусков](CHANGELOG.md) · [Сборки и тесты](https://github.com/Woralem/AetherUI-2.3.0-SDK/actions/workflows/build.yml) · [Вклад в проект](CONTRIBUTING.md)
 
 Клиентская библиотека для Minecraft Java на Fabric. Декларативные окна, шрифт Inter, собственный вывод текста и фигур, анимации, редактируемые поля, списки и видеотекстуры. В демомоде есть визуальный редактор **Aether Studio** и интерактивная галерея.
+
+| Задача | Что скачать |
+| --- | --- |
+| Попробовать меню и демо | [Комплект 26.3](https://github.com/Woralem/AetherUI-2.3.0-SDK/releases/download/v3.0.0/AetherUI-3.0.0-MC26.3-Windows-x64.zip) или [комплект 26.4](https://github.com/Woralem/AetherUI-2.3.0-SDK/releases/download/v3.0.0/AetherUI-3.0.0-MC26.4-Windows-x64.zip) |
+| Подключить к своему моду | [SDK 3.0.0 с примером, документацией и Maven](https://github.com/Woralem/AetherUI-2.3.0-SDK/releases/download/v3.0.0/AetherUI-3.0.0-SDK.zip) |
+| Установить только ядро | [JAR 26.3](https://github.com/Woralem/AetherUI-2.3.0-SDK/releases/download/v3.0.0/aether-ui-3.0.0.jar) или [JAR 26.4](https://github.com/Woralem/AetherUI-2.3.0-SDK/releases/download/v3.0.0/aether-ui-3.0.0%2Bmc26.4.jar) |
+
+![Таблица с миллионом строк и интерактивным графиком в Minecraft 26.4](.github/preview/data.png)
+
+<details>
+<summary>Пример адаптивной компоновки</summary>
+
+Один и тот же счётчик из [Counter.java](example/src/main/java/example/Counter.java) при двух размерах окна. После сужения кнопки переходят в колонку, а выбранная тема и число нажатий остаются в состоянии экрана.
+
+<img src=".github/preview/wide.png" alt="Широкое окно в теме Graphite" width="49%"> <img src=".github/preview/narrow.png" alt="Узкое окно в теме Lagoon" width="49%">
+
+</details>
 
 Начните с [интерактивного справочника](site/index.html) в распакованном SDK или с [перехода на 3.0](docs/MIGRATION.md). В [примере на 26 строк](example/src/main/java/example/Counter.java) есть адаптивная раскладка, сохранение положения, переключение темы и анимаций. [План развития](ROADMAP.md) и [решения](docs/DECISIONS.md) описывают границы версии.
 

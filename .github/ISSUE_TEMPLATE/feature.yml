@@ -1,0 +1,16 @@
+name: Предложение
+description: Компонент, API или улучшение интерфейса
+title: "[Feature] "
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Что нужно сделать в вашем моде
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Как мог бы выглядеть интерфейс или вызов API
+    validations:
+      required: true

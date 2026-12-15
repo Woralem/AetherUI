@@ -1,0 +1,33 @@
+name: Ошибка
+description: Проблема с интерфейсом, рендерингом или сборкой
+title: "[Bug] "
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: Версии Minecraft, Fabric Loader, Aether UI и Java
+      placeholder: 26.3, 0.20.1, 3.0.0, Java 25
+    validations:
+      required: true
+  - type: input
+    id: graphics
+    attributes:
+      label: ОС, GPU, драйвер, OpenGL или Vulkan, разрешение и масштаб GUI
+  - type: textarea
+    id: steps
+    attributes:
+      label: Как воспроизвести
+      description: Приложите минимальный пример кода или последовательность действий в демо.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Ожидаемый и фактический результат
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Снимки, фрагмент лога или CSV
+      description: Уберите имена пользователей, личные пути, токены и адреса серверов. Для проблем с FPS используйте docs/GPU-TEST.md.
