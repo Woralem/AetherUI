@@ -1,4 +1,4 @@
-# Aether UI 2.7
+# Aether UI 2.8
 
 Клиентская библиотека для Minecraft Java на Fabric. Декларативные окна, шрифт Inter, собственный вывод текста и фигур, анимации, редактируемые поля, списки и видеотекстуры. В демомоде есть визуальный редактор **Aether Studio** и интерактивная галерея.
 
@@ -18,8 +18,8 @@
 
 | Minecraft | Зависимость Maven | Файл в папке mods |
 | --- | --- | --- |
-| 26.3 | `dev.aetherui:aether-ui:2.7.0` | `aether-ui-2.7.0.jar` |
-| 26.4 | `dev.aetherui:aether-ui:2.7.0+mc26.4` | `aether-ui-2.7.0+mc26.4.jar` |
+| 26.3 | `dev.aetherui:aether-ui:2.8.0` | `aether-ui-2.8.0.jar` |
+| 26.4 | `dev.aetherui:aether-ui:2.8.0+mc26.4` | `aether-ui-2.8.0+mc26.4.jar` |
 
 Скопируйте папку `repo` из SDK рядом с вашим `build.gradle`. Там находятся оба артефакта с POM, метаданными Gradle и исходниками. Внешняя публикация не требуется.
 
@@ -31,11 +31,11 @@ repositories {
     }
 }
 dependencies {
-    implementation 'dev.aetherui:aether-ui:2.7.0'
+    implementation 'dev.aetherui:aether-ui:2.8.0'
 }
 ```
 
-Либо поместите подходящий JAR в папку `libs` и используйте `implementation files('libs/aether-ui-2.7.0.jar')` для 26.3. В проекте с раздельными наборами исходников используйте `clientImplementation`. В объект `depends` вашего `fabric.mod.json` добавьте `"aether-ui": "^2.7.0"`. Для установки игроку понадобится JAR ядра в папке `mods`. Размещайте UI только в клиентском коде.
+Либо поместите подходящий JAR в папку `libs` и используйте `implementation files('libs/aether-ui-2.8.0.jar')` для 26.3. В проекте с раздельными наборами исходников используйте `clientImplementation`. В объект `depends` вашего `fabric.mod.json` добавьте `"aether-ui": "^2.8.0"`. Для установки игроку понадобится JAR ядра в папке `mods`. Размещайте UI только в клиентском коде.
 
 ## Первое окно
 

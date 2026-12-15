@@ -110,6 +110,7 @@ public final class Ui {
         Control control;
         Supplier<? extends net.minecraft.world.entity.LivingEntity> portrait;
         String dragLabel;
+        dev.aetherui.client.render.FrameStream video;
         String tooltip;
         List<Action> context = List.of();
         Supplier<String> payload;

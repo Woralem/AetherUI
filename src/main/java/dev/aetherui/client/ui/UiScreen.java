@@ -198,8 +198,15 @@ public class UiScreen extends OverlayScreen {
             if(behind==null&&inspector!=null)inspector.paint(c,now,false);
         });
         if(!tree.models.isEmpty()){
-            if(minecraft.level!=null)for(var n:tree.models){
+            for(var n:tree.models){
                 if(!n.displayed || n.opacity<.5f)continue;
+                if(n.video!=null){
+                    float ratio=Math.min(n.box.w()/n.video.width(),n.box.h()/n.video.height());
+                    int w=Math.round(n.video.width()*ratio),h=Math.round(n.video.height()*ratio);
+                    if(w>0 && h>0)n.video.draw(gui,Math.round(n.box.midX()-w/2f),Math.round(n.box.midY()-h/2f),w,h);
+                    continue;
+                }
+                if(minecraft.level==null)continue;
                 if(n.control instanceof GameViews.Slot slot)slot.draw(gui,n.box);
                 else GameViews.drawPortrait(gui,n,(float)minecraft.mouseHandler.getScaledXPos(host),
                     (float)minecraft.mouseHandler.getScaledYPos(host));

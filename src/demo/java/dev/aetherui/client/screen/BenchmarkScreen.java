@@ -15,6 +15,7 @@ public final class BenchmarkScreen extends OverlayScreen {
     private static final String[] PHASE={"baseline","static","motion","fast","kawase"};
     private static final long WARM=3_000_000_000L, SAMPLE=10_000_000_000L;
     private static final int FG=0xfff2f4f6,MUTED=0xffb5bbc3,ACCENT=0xff62dfc7;
+    private final GpuCanvas.Region fixed=new GpuCanvas.Region();
     private final UiBatch panel=new UiBatch(800,500);
     private final boolean ru;
     private final long[] intervals=new long[100000], cpu=new long[100000];
@@ -104,13 +105,22 @@ public final class BenchmarkScreen extends OverlayScreen {
         panel.draw(gui,1,key,c->workload(c,(elapsed-WARM)/1e9));
         previousCpu=System.nanoTime()-now;
     }
-    private void workload(GpuCanvas c,double seconds){
+    private void labels(GpuCanvas c){
         if(phase>=3)c.glass(0,0,800,500,20,12,0xcf121418);
         else c.rect(0,0,800,500,20,0xff17191d);
         c.text("Aether UI",28,38,24,false,FG);
         c.text(phase+" / 4     "+PHASE[phase],590,38,16,false,MUTED);
         c.text(t("Подготовка интерфейса","Interface preparation"),28,86,17,false,FG);
         c.rect(28,116,744,144,12,0xff212429);
+        for(int i=0;i<6;i++){
+            float y=292+i*32;
+            c.text("Inter   /   Медиана    ·    Αγορά    ·    Łódź",32,y,16,false,FG);
+            c.rect(440,y-3,320,6,3,0xff363b41);
+        }
+    }
+    private void workload(GpuCanvas c,double seconds){
+        // Independent areas: keep stationary labels together, then update one continuous span.
+        c.region(fixed,phase,this::labels);
         for(int i=0;i<88;i++){
             double angle=i*.18+(phase==1?0:seconds*3);
             float height=16+90*(float)Math.pow(Math.sin(angle)*.45+.55,2);
@@ -118,8 +128,6 @@ public final class BenchmarkScreen extends OverlayScreen {
         }
         for(int i=0;i<6;i++){
             float y=292+i*32;
-            c.text("Inter   /   Медиана    ·    Αγορά    ·    Łódź",32,y,16,false,FG);
-            c.rect(440,y-3,320,6,3,0xff363b41);
             c.circle(600+148*(float)Math.sin(i+(phase==1?0:seconds*2)),y,7,ACCENT);
         }
     }

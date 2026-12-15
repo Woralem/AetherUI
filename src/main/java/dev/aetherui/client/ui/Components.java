@@ -102,16 +102,15 @@ public final class Components {
     }
     public enum Plot { LINE, BARS, DONUT }
     public static Node chart(Supplier<Plot> type,Supplier<double[]> values,State<Integer> accent) {
-        return canvas((c,b)->{
-            double[] data=values.get();
-            Plot mode=type.get();
+        return canvas((c,b)->plot(c,b,values.get(),type.get(),accent.get(),-1)).height(180);
+    }
+    private static void plot(GpuCanvas c,Bounds b,double[] data,Plot mode,int base,int active){
             if(data.length==0)return;
             double min=0,max=0,total=0;
             for(double d:data) {
                 if(!Double.isFinite(d)) return;
                 min=Math.min(min,d);max=Math.max(max,d);total+=Math.max(0,d);
             }
-            int base=accent.get();
             if(mode==Plot.DONUT) {
                 if(total<=0)return;
                 float r=Math.min(b.w(),b.h())*.45f;
@@ -153,8 +152,45 @@ public final class Components {
                 }
             }
             if(mode==Plot.LINE)for(int i=0;i<data.length;i++)
-                c.circle(b.x()+10+dx*i,zero-(float)(data[i]/range)*h,marker,0xfff1eaff);
-        }).height(180);
+                c.circle(b.x()+10+dx*i,zero-(float)(data[i]/range)*h,marker,i==active?base:0xfff1eaff);
+    }
+    /** Inspect a point with the mouse or keyboard. A click pins the index in selection. */
+    public static Node lineChart(Supplier<double[]> values,State<Integer> accent,State<Integer> selection){
+        return control(new Control(){
+            int hot=-1;
+            private int nearest(Bounds b,float x){
+                int n=values.get().length;
+                return n==0?-1:Math.clamp(Math.round((x-b.x()-10)/Math.max(1,b.w()-20)*(n-1)),0,n-1);
+            }
+            public boolean pointer(Bounds b,float x,float y,boolean inside){
+                int next=inside?nearest(b,x):-1;
+                if(next==hot)return false;
+                hot=next;return true;
+            }
+            public void click(Bounds b,float x,float y){selection.set(nearest(b,x));}
+            public boolean key(int key,boolean shift){
+                int n=values.get().length;
+                if(n==0)return false;
+                int i=selection.get();
+                switch(key){
+                    case KEY_LEFT->i--;case KEY_RIGHT->i++;case KEY_HOME->i=0;case KEY_END->i=n-1;
+                    default->{return false;}
+                }
+                selection.set(Math.clamp(i,0,n-1));return true;
+            }
+            public void paint(GpuCanvas c,Bounds b,int color,boolean focus,float hover){
+                double[] data=values.get();
+                int active=hot>=0?hot:selection.get();
+                if(b.h()<56||b.w()<48||data.length==0)return;
+                var graph=new Bounds(b.x(),b.y()+28,b.w(),b.h()-28);
+                plot(c,graph,data,Plot.LINE,accent.get(),active);
+                if(active<0||active>=data.length)return;
+                String value=Double.toString(data[active]);
+                if(value.endsWith(".0"))value=value.substring(0,value.length()-2);
+                c.text((active+1)+" / "+data.length,b.x()+8,b.y()+13,15,false,0xffb3bac3);
+                c.text(value,b.x()+b.w()-8-GpuCanvas.measure(value,15,true),b.y()+13,15,true,accent.get());
+            }
+        }).height(200);
     }
     public static Node viewer(UiImage image) { return control(new ImageView(image)).height(280); }
     public static Node markdown(String source) { return control(new MarkdownView(source)).height(230); }

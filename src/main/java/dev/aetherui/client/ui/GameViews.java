@@ -41,6 +41,12 @@ public final class GameViews {
         }
         return column(rows.toArray(Node[]::new)).gap(8);
     }
+    /** The caller owns the stream and closes it on screen removal. */
+    public static Node stream(dev.aetherui.client.render.FrameStream stream){
+        var panel=canvas((c,b)->{});
+        panel.video=Objects.requireNonNull(stream);
+        return panel;
+    }
     public static Node portrait(Supplier<? extends LivingEntity> subject){
         var panel=canvas((c,b)->{});
         panel.portrait=Objects.requireNonNull(subject);

@@ -66,6 +66,8 @@ public final class FrameStream implements AutoCloseable {
         return true;
     }
 
+    public int width(){return width;}
+    public int height(){return height;}
     public long submitted() { return submitted; }
     public long replaced() { return replaced; }
     public long presented() { return presented; }

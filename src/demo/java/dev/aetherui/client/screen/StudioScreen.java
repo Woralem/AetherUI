@@ -109,8 +109,11 @@ public final class StudioScreen extends UiScreen {
                 if(minecraft.player==null){flash(t("Сначала войдите в мир","Enter a world first"));return;}
                 minecraft.gui.setScreen(new InventoryPreview(this,model.ru));
             }),
+            button(t("Данные и GIF","Data and GIF"),()->{
+                dismissModal();minecraft.gui.setScreen(new DataScreen(this,model.ru));
+            }),
             button(t("Закрыть","Close"),this::dismissModal)
-        ).padding(24).gap(12).background(0xff202328,16),368,416);
+        ).padding(24).gap(12).background(0xff202328,16),368,472);
     }
     private StudioProject snapshot(){return StudioProject.snapshot(model,animations().get(),px,py);}
     private void commit(){history.record(observed=snapshot());stable=0;}
@@ -170,7 +173,7 @@ public final class StudioScreen extends UiScreen {
         }
         c.text("Aether Studio",x+58,y,27,true,TEXT);
         c.rect(x+252,y-13,54,26,10,0xff30314a);
-        c.center("2.7",x+279,y,14,true,MUTED);
+        c.center("2.8",x+279,y,14,true,MUTED);
         for (int i=0;i<3;i++) for(int j=0;j<2;j++) c.rect(x+440+8*i,y-5+8*j,3,3,1.5f,0xff787b9a);
     }
     private void details(GpuCanvas c,Bounds b) {

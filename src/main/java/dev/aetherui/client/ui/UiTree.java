@@ -41,7 +41,7 @@ final class UiTree {
     private void visit(Node n, Set<Node> seen) {
         if (!seen.add(n)) throw new IllegalArgumentException("Each element needs its own Ui.Node");
         regions.add(n);
-        if(n.control instanceof GameViews.Slot||n.portrait!=null)models.add(n);
+        if(n.control instanceof GameViews.Slot||n.portrait!=null||n.video!=null)models.add(n);
         if (n.interactive()) inputs.add(n);
         if (n.flag != null) n.thumb.snap(n.flag.get() ? 1 : 0);
         for (Node child : n.children) visit(child,seen);
