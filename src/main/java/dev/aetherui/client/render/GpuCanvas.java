@@ -151,6 +151,12 @@ public final class GpuCanvas {
         if(weight>0) shape(7,Math.min(x,endX)-r,Math.min(y,endY)-r,Math.abs(endX-x)+weight,
             Math.abs(endY-y)+weight,r,(endX-x)*(endY-y)<0 ? 1:0,color,color);
     }
+    /** Interleaved logical x,y coordinates. Reuses SDF round line caps for the joins. */
+    public void polyline(float[] xy,float weight,int color,boolean closed) {
+        if(xy.length<4 || (xy.length&1)!=0)throw new IllegalArgumentException("Expected x,y pairs");
+        for(int i=2;i<xy.length;i+=2)line(xy[i-2],xy[i-1],xy[i],xy[i+1],weight,color);
+        if(closed)line(xy[xy.length-2],xy[xy.length-1],xy[0],xy[1],weight,color);
+    }
     public void glass(float x,float y,float w,float h,float radius,float blur,int tint) {
         shape(8,x,y,w,h,radius,Math.clamp(blur,0,64)*4,tint,tint);
         outline(x,y,w,h,radius,1,0x46ffffff);

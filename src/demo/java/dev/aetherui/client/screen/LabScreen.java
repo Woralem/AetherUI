@@ -60,7 +60,8 @@ public final class LabScreen extends UiScreen {
             hero,
             row(controls,metrics).gap(16).stackBelow(676).grow(1),
             row(action(t("Сброс","Reset"),()->{profiler().reset();baselineWrites=gpuStats().writes();refresh();},false).width(100),
-                spacer(),action(t("По узлам","By node"),this::details,true).width(172)).gap(10).align(Align.CENTER).height(46)
+                spacer(),action(t("Тест GPU","GPU test"),()->minecraft.gui.setScreen(new BenchmarkScreen(this,ru)),false).width(116),
+                action(t("По узлам","By node"),this::details,true).width(160)).gap(8).align(Align.CENTER).height(46)
         ).padding(24).gap(16).theme(this::colors).backdrop(this::background).id("Window"));
     }
     private Theme colors(){
@@ -104,7 +105,7 @@ public final class LabScreen extends UiScreen {
         float x=b.x(),y=b.midY();
         c.mask(MARK,x,y-16,32,32,p->p.rect(x,y-16,32,32,0,WHITE));
         c.text("Aether Lab",x+44,y,26,false,WHITE);
-        c.text("2.3",x+196,y,16,false,MUTED);
+        c.text("2.4",x+196,y,16,false,MUTED);
         if(b.w()>470)c.text(custom.error().isEmpty()?t("Тема активна","Theme active"):t("Ошибка в теме","Invalid theme"),
             x+b.w()-148,y,14,false,custom.error().isEmpty()?MUTED:0xffff987e);
     }

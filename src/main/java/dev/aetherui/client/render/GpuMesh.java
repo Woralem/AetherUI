@@ -17,6 +17,22 @@ final class GpuMesh implements AutoCloseable {
     long writes,bytes,transforms;
 
     record Range(int first,int end) {}
+    // Coalesce small holes and cap the number of driver submissions for scattered edits.
+    static List<Range> spans(List<GpuCanvas.Quad> old,List<GpuCanvas.Quad> next) {
+        Range outer=changes(old,next);
+        if(outer.first==outer.end)return List.of();
+        if(outer.end-outer.first<18 || old.isEmpty())return List.of(outer);
+        List<Range> result=new ArrayList<>(4);
+        int first=outer.first;
+        for(int i=first+1;i<Math.min(old.size(),outer.end) && result.size()<3;){
+            if(!Objects.equals(old.get(i),next.get(i))){i++;continue;}
+            int gap=i;
+            while(i<old.size() && i<outer.end && Objects.equals(old.get(i),next.get(i)))i++;
+            if(i-gap>=16){result.add(new Range(first,gap));first=i;}
+        }
+        if(first<outer.end)result.add(new Range(first,outer.end));
+        return result;
+    }
     static Range changes(List<GpuCanvas.Quad> before,List<GpuCanvas.Quad> after) {
         int first=0,end=after.size();
         while(first<end && first<before.size() && Objects.equals(before.get(first),after.get(first))) first++;
@@ -52,14 +68,18 @@ final class GpuMesh implements AutoCloseable {
                 Math.max(64L*STRIDE,size+size/2L));
             last=List.of();
         }
-        var range=changes(last,quads);
+        var ranges=spans(last,quads);
+        if(!ranges.isEmpty()){
+            var encoder=RenderSystem.getDevice().createCommandEncoder();
+            for(var range:ranges){
+                int count=(range.end-range.first)*STRIDE;
+                var data=buffer(count);
+                for(int i=range.first;i<range.end;i++)pack(data,quads.get(i));
+                encoder.writeToBuffer(instances.slice((long)range.first*STRIDE,count),data.flip());
+                writes++;bytes+=count;
+            }
+        }
         last=quads;
-        if(range.first==range.end)return;
-        int count=(range.end-range.first)*STRIDE;
-        var data=buffer(count);
-        for(int i=range.first;i<range.end;i++) pack(data,quads.get(i));
-        RenderSystem.getDevice().createCommandEncoder().writeToBuffer(instances.slice((long)range.first*STRIDE,count),data.flip());
-        writes++;bytes+=count;
     }
     void transform(Matrix3x2fc p,int width,int height) {
         if(view!=null && matrix[0]==p.m00() && matrix[1]==p.m01() && matrix[2]==p.m10() && matrix[3]==p.m11()

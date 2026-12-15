@@ -9,6 +9,12 @@ import static dev.aetherui.client.ui.Ui.*;
 import static com.mojang.blaze3d.platform.InputConstants.*;
 
 class UiKitTest {
+    @Test void deleteWholeGraphemes(){
+        var v=State.of("xе́👩‍💻");
+        var e=new LineEdit(v);
+        e.erase(-1);assertEquals("xе́",v.get());
+        e.erase(-1);assertEquals("x",v.get());
+    }
     static UiTree mount(Node n) { return new UiTree(n,400,200,State.of(0xff5680ef),State.of(true)); }
 
     @Test void layoutAndBoundedShrink() {

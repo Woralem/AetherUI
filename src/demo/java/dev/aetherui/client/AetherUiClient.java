@@ -2,8 +2,7 @@ package dev.aetherui.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.aetherui.client.game.PrismGame;
-import dev.aetherui.client.render.UiCanvas;
-import dev.aetherui.client.render.UiLayer;
+import dev.aetherui.client.render.UiBatch;
 import dev.aetherui.client.render.UiWindow;
 import dev.aetherui.client.screen.ModernUiScreen;
 import dev.aetherui.client.screen.PrismView;
@@ -21,11 +20,11 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.resources.Identifier;
 
-import static dev.aetherui.client.render.UiCanvas.Face.*;
+
 
 public final class AetherUiClient implements ClientModInitializer {
     private final PrismGame game = new PrismGame();
-    private final UiLayer badge = new UiLayer(228, 64);
+    private final UiBatch badge = new UiBatch(228, 64);
     private final UiWindow board = new UiWindow(PrismView.WIDTH, PrismView.HEIGHT);
     private final UiWindow video = new UiWindow(888, 652);
     private boolean minimized;
@@ -63,16 +62,22 @@ public final class AetherUiClient implements ClientModInitializer {
         if (client.gui.screen() != null || client.gui.hud.isHidden() || client.level == null) return;
         int scale = Math.max(1, client.getWindow().getGuiScale());
         int w = Math.max(1, Math.min(gui.guiWidth() / 3, 280 / scale));
-        UiLayer.Frame frame = new UiLayer.Frame(8, 8, w, Math.max(1, w * 64 / 228));
         String key = open.getTranslatedKeyMessage().getString();
-        badge.draw(gui, frame, scale, game.revision() + key.hashCode(), c -> {
-            c.rect(new UiCanvas.Box(0, 0, 228, 64), 15, 0xf5141524);
-            PrismView.logo(c, 31, 32, .74f);
-            c.text("Prism Drop", 59, 27, BOLD, 17, 0xfffaf9ff);
-            c.text(Integer.toString(game.score()), 59, 49, MEDIUM, 15, 0xffc5b7ff);
-            c.rect(new UiCanvas.Box(170, 14, 46, 36), 9, 0xff33324b);
-            c.center(key, 193, 32, BOLD, Math.min(15, 550 / Math.max(1, c.measure(key, BOLD, 15))), 0xffffffff);
-        });
+        gui.pose().pushMatrix();
+        try {
+            gui.pose().translate(8,8).scale(w/228f);
+            badge.draw(gui,w*scale/228f,31L*game.score()+key.hashCode(), c -> {
+                c.rect(0,0,228,64,16,0xf5141518);
+                for(int i=0;i<3;i++) {
+                    float h=i==1?30:18;
+                    c.rect(18+10*i,32-h/2,6,h,3,0xffa79bf4);
+                }
+                c.text("Prism Drop",60,21,17,false,0xfffaf9ff);
+                c.text(Integer.toString(game.score()),60,44,15,false,0xffc5b7c8);
+                c.rect(170,14,46,36,8,0xff33343b);
+                c.center(key,193,32,Math.min(15,550/Math.max(1,dev.aetherui.client.render.GpuCanvas.measure(key,15,false))),false,-1);
+            });
+        } finally {gui.pose().popMatrix();}
     }
 
     private void show(Minecraft client, Screen parent) {

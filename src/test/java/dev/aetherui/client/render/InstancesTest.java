@@ -8,6 +8,18 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class InstancesTest {
+    @Test void splitUpdatesAndNewGlyphs(){
+        var c=canvas();
+        c.polyline(new float[]{10,20,40,50,20,40},2,-1,true);
+        assertEquals(3,c.count());
+        var old=new java.util.ArrayList<>(java.util.Collections.nCopies(100,c.commands.getFirst()));
+        var changed=new java.util.ArrayList<>(old);
+        changed.set(2,c.commands.getLast());changed.set(92,c.commands.getLast());
+        assertEquals(List.of(new GpuMesh.Range(2,3),new GpuMesh.Range(92,93)),GpuMesh.spans(old,changed));
+        assertTrue(GpuMesh.spans(old,old).isEmpty());
+        assertNotSame(GlyphAtlas.INTER.at(0,'?'),GlyphAtlas.INTER.at(0,'Ω'));
+        assertNotSame(GlyphAtlas.INTER.at(1,'?'),GlyphAtlas.INTER.at(1,'Ł'));
+    }
     @Test void areaStripPreservesEndpointsWhenClipped(){
         var c=canvas();
         c.clip(5,0,10,120,p->p.area(0,0,20,100,.25f,.75f,-1,0x00ffffff));
