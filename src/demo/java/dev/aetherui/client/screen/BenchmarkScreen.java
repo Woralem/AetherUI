@@ -20,6 +20,17 @@ public final class BenchmarkScreen extends OverlayScreen {
     private final long[] intervals=new long[100000], cpu=new long[100000];
     private final ArrayList<Result> rows=new ArrayList<>();
     private int phase,count,w,h,scale,pauses;
+    private final int[] limits=new int[PHASE.length];
+    private final String[] reasons=new String[PHASE.length];
+    private final double[] first=new double[PHASE.length],second=new double[PHASE.length];
+    static double halfFps(long[] samples,int count,boolean later){
+        long elapsed=0,total=0;int n=0;
+        for(int i=0;i<count;i++){
+            elapsed+=samples[i];
+            if((elapsed>SAMPLE/2)==later){n++;total+=samples[i];}
+        }
+        return total==0?0:n*1e9/total;
+    }
     private long origin,previous,previousCpu,frame;
     private UiBatch.GpuStats start;
     private boolean done;
@@ -60,16 +71,29 @@ public final class BenchmarkScreen extends OverlayScreen {
             phase=0;rows.clear();reset();w=width;h=height;scale=scale();
         }
         long now=System.nanoTime();
-        if(origin==0){origin=now;panel.blurQuality(phase==3?Backdrop.Quality.FAST:Backdrop.Quality.KAWASE);}
+        var limiter=minecraft.getFramerateLimitTracker();
+        if(origin==0){
+            // Only while this focused test is running. Never change the player's options.
+            limiter.onInputReceived();
+            previousCpu=0;
+            limits[phase]=limiter.getFramerateLimit();
+            reasons[phase]=limiter.getThrottleReason().toString();
+            origin=now;panel.blurQuality(phase==3?Backdrop.Quality.FAST:Backdrop.Quality.KAWASE);}
         long elapsed=now-origin;
         if(elapsed>=WARM){
+            if(limiter.getFramerateLimit()!=limits[phase] || !limiter.getThrottleReason().toString().equals(reasons[phase])){
+                pauses++;reset();return;
+            }
             if(previous==0)start=panel.gpuStats();
             else if(count<intervals.length){
                 intervals[count]=now-previous;cpu[count++]=previousCpu;
             }
             previous=now;
             if((elapsed>=WARM+SAMPLE || count==intervals.length) && count>0){
-                rows.add(summarize(intervals,cpu,count,start,panel.gpuStats()));
+                first[phase]=halfFps(intervals,count,false);second[phase]=halfFps(intervals,count,true);
+                var stats=summarize(intervals,cpu,count,start,panel.gpuStats());
+                if(phase==0)stats=new Result(stats.frames,stats.fps,stats.low,stats.p50,stats.p95,stats.p99,0,0,0,0,0,0);
+                rows.add(stats);
                 phase++;reset();
                 if(phase==PHASE.length){done=true;save();}
                 return;
@@ -109,11 +133,11 @@ public final class BenchmarkScreen extends OverlayScreen {
                 quote(loader.getModContainer("minecraft").orElseThrow().getMetadata().getVersion().getFriendlyString()),
                 quote(device.backendName()),quote(device.name()),quote(device.driverInfo()),""+w,""+h,""+scale,
                 ""+minecraft.options.enableVsync().get(),""+minecraft.options.framerateLimit().get(),minecraft.level==null?"menu":"world",""+pauses);
-            StringBuilder csv=new StringBuilder("aether,minecraft,backend,device,driver,width,height,scale,vsync,limit,scene,restarts,phase,frames,fps,low1,p50_ms,p95_ms,p99_ms,cpu50_ms,cpu95_ms,writes,bytes,blur_bytes,groups\n");
+            StringBuilder csv=new StringBuilder("aether,minecraft,backend,device,driver,width,height,scale,vsync,limit,scene,restarts,phase,frames,fps,low1,p50_ms,p95_ms,p99_ms,cpu50_ms,cpu95_ms,writes,bytes,blur_bytes,groups,effective_limit,throttle,fps_first,fps_second\n");
             for(int i=0;i<rows.size();i++){
                 var r=rows.get(i);
-                csv.append(String.format(Locale.ROOT,"%s,%s,%d,%.3f,%.3f,%.5f,%.5f,%.5f,%.5f,%.5f,%d,%d,%d,%d%n",
-                    meta,PHASE[i],r.frames,r.fps,r.low,r.p50,r.p95,r.p99,r.cpu50,r.cpu95,r.writes,r.bytes,r.blur,r.groups));
+                csv.append(String.format(Locale.ROOT,"%s,%s,%d,%.3f,%.3f,%.5f,%.5f,%.5f,%.5f,%.5f,%d,%d,%d,%d,%d,%s,%.3f,%.3f%n",
+                    meta,PHASE[i],r.frames,r.fps,r.low,r.p50,r.p95,r.p99,r.cpu50,r.cpu95,r.writes,r.bytes,r.blur,r.groups,limits[i],quote(reasons[i]),first[i],second[i]));
             }
             Files.writeString(dir.resolve(name),csv,StandardOpenOption.CREATE_NEW);
             result="aether-bench/"+name;
@@ -134,7 +158,10 @@ public final class BenchmarkScreen extends OverlayScreen {
             double[] numbers={r.fps,r.low,r.p95,r.cpu50};
             for(int j=0;j<4;j++)c.text(String.format(Locale.ROOT,"%.2f",numbers[j]),180+j*148,y,16,false,j==0?ACCENT:FG);
         }
-        c.text(result,28,410,16,false,FG);
+        c.text(result,28,398,16,false,FG);
+        String sync="VSync "+(minecraft.options.enableVsync().get()?"ON":"OFF");
+        c.text(sync+"    ·    "+reasons[0]+"    ·    "+limits[0]+" FPS",28,428,15,false,
+            minecraft.options.enableVsync().get()?0xffeabb7c:MUTED);
         c.text(t("Esc    Вернуться в Lab","Esc    Return to Lab"),28,460,15,false,MUTED);
     }
     @Override public void removed(){panel.close();super.removed();}

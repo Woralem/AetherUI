@@ -108,6 +108,8 @@ public final class Ui {
         int hoverRow = -1;
         int lastSelection = Integer.MIN_VALUE;
         Control control;
+        Supplier<? extends net.minecraft.world.entity.LivingEntity> portrait;
+        String dragLabel;
         String tooltip;
         List<Action> context = List.of();
         Supplier<String> payload;

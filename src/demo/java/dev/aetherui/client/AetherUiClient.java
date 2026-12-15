@@ -2,7 +2,7 @@ package dev.aetherui.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.aetherui.client.game.PrismGame;
-import dev.aetherui.client.render.UiBatch;
+import dev.aetherui.client.render.UiHud;
 import dev.aetherui.client.render.UiWindow;
 import dev.aetherui.client.screen.ModernUiScreen;
 import dev.aetherui.client.screen.PrismView;
@@ -24,7 +24,7 @@ import net.minecraft.resources.Identifier;
 
 public final class AetherUiClient implements ClientModInitializer {
     private final PrismGame game = new PrismGame();
-    private final UiBatch badge = new UiBatch(228, 64);
+    private final UiHud badge = new UiHud(228, 64);
     private final UiWindow board = new UiWindow(PrismView.WIDTH, PrismView.HEIGHT);
     private final UiWindow video = new UiWindow(888, 652);
     private boolean minimized;
@@ -63,10 +63,7 @@ public final class AetherUiClient implements ClientModInitializer {
         int scale = Math.max(1, client.getWindow().getGuiScale());
         int w = Math.max(1, Math.min(gui.guiWidth() / 3, 280 / scale));
         String key = open.getTranslatedKeyMessage().getString();
-        gui.pose().pushMatrix();
-        try {
-            gui.pose().translate(8,8).scale(w/228f);
-            badge.draw(gui,w*scale/228f,31L*game.score()+key.hashCode(), c -> {
+        badge.draw(gui,UiHud.Anchor.TOP_LEFT,8,8,w/228f,31L*game.score()+key.hashCode(), c -> {
                 c.rect(0,0,228,64,16,0xf5141518);
                 for(int i=0;i<3;i++) {
                     float h=i==1?30:18;
@@ -77,7 +74,6 @@ public final class AetherUiClient implements ClientModInitializer {
                 c.rect(170,14,46,36,8,0xff33343b);
                 c.center(key,193,32,Math.min(15,550/Math.max(1,dev.aetherui.client.render.GpuCanvas.measure(key,15,false))),false,-1);
             });
-        } finally {gui.pose().popMatrix();}
     }
 
     private void show(Minecraft client, Screen parent) {

@@ -12,6 +12,7 @@ import static com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT;
 /** Declarative window. Build the tree once and update State values on the client thread. */
 public class UiScreen extends OverlayScreen {
     private final UiBatch batch;
+    private UiBatch foreground;
     private final State<Integer> accent = State.of(0xff805df6);
     private final State<Boolean> effects = State.of(true);
     private UiTree tree;
@@ -179,6 +180,8 @@ public class UiScreen extends OverlayScreen {
         if (!minecraft.isWindowActive() && (tree.focus != null || tree.pressed != null || tree.popups.active())) tree.reset();
         float x = active ? (float)localX(minecraft.mouseHandler.getScaledXPos(host)) : -1;
         float y = active ? (float)localY(minecraft.mouseHandler.getScaledYPos(host)) : -1;
+        if(minecraft.level!=null)for(var n:tree.models)
+            if(n.displayed && n.control instanceof GameViews.Slot slot)slot.sync(n);
         if(inspector!=null&&inspector.refresh(now))revision++;
         if (tree.update(x,y,now)) revision++;
         if (tree.hot != null) gui.requestCursor(tree.hot.edit != null ? CursorTypes.IBEAM : CursorTypes.POINTING_HAND);
@@ -194,6 +197,17 @@ public class UiScreen extends OverlayScreen {
             else tree.paint(c);
             if(behind==null&&inspector!=null)inspector.paint(c,now,false);
         });
+        if(!tree.models.isEmpty()){
+            if(minecraft.level!=null)for(var n:tree.models){
+                if(!n.displayed || n.opacity<.5f)continue;
+                if(n.control instanceof GameViews.Slot slot)slot.draw(gui,n.box);
+                else GameViews.drawPortrait(gui,n,(float)minecraft.mouseHandler.getScaledXPos(host),
+                    (float)minecraft.mouseHandler.getScaledYPos(host));
+            }
+            if(foreground==null)foreground=new UiBatch(viewport,designHeight);
+            foreground.size(viewport,designHeight);
+            foreground.draw(gui,(float)frame().w()*scale()/viewport,revision,tree::paintOverlay);
+        }
         if(profiler.enabled())profiler.record(System.nanoTime()-now);
     }
 
@@ -256,6 +270,7 @@ public class UiScreen extends OverlayScreen {
     @Override public void removed() {
         if (tree != null) tree.reset();
         batch.close();
+        if(foreground!=null){foreground.close();foreground=null;}
         super.removed();
     }
 }

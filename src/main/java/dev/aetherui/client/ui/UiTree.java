@@ -14,7 +14,8 @@ final class UiTree {
     final List<Node> inputs = new ArrayList<>();
     private final DirtyRegions regions = new DirtyRegions();
     final Popups popups;
-    private String payload;
+    final List<Node> models=new ArrayList<>();
+    private String payload,dragLabel;
     private float originX,originY,dragX,dragY;
     private final State<Integer> accent;
     private final State<Boolean> effects;
@@ -40,6 +41,7 @@ final class UiTree {
     private void visit(Node n, Set<Node> seen) {
         if (!seen.add(n)) throw new IllegalArgumentException("Each element needs its own Ui.Node");
         regions.add(n);
+        if(n.control instanceof GameViews.Slot||n.portrait!=null)models.add(n);
         if (n.interactive()) inputs.add(n);
         if (n.flag != null) n.thumb.snap(n.flag.get() ? 1 : 0);
         for (Node child : n.children) visit(child,seen);
@@ -101,11 +103,15 @@ final class UiTree {
 
     void paint(GpuCanvas c) {
         regions.paint(c,this,accent,caret);
+        if(models.isEmpty())paintOverlay(c);
+    }
+    void paintOverlay(GpuCanvas c){
+        for(var n:models)if(n.displayed && n.control instanceof GameViews.Slot slot)slot.count(c,n.box);
         if(payload!=null) {
             if(hot!=null && hot.drop!=null)
                 c.outline(hot.box.x(),hot.box.y(),hot.box.w(),hot.box.h(),12,2,accent.get());
             c.rect(dragX+8,dragY+6,150,36,10,accent.get());
-            c.clip(dragX+12,dragY+6,140,36,a->a.text(payload,dragX+18,dragY+24,15,true,-1));
+            c.clip(dragX+12,dragY+6,140,36,a->a.text(dragLabel,dragX+18,dragY+24,15,true,-1));
         }
         popups.paint(c,accent.get());
     }
@@ -166,7 +172,10 @@ final class UiTree {
         if (n == null) return false;
         Bounds b = n.box;
         if(n.payload!=null && Math.hypot(x-originX,y-originY)>5) {
-            if(payload==null) payload=n.payload.get();
+            if(payload==null){
+                payload=n.payload.get();
+                dragLabel=n.dragLabel==null?payload:n.tooltip==null?n.dragLabel:n.tooltip;
+            }
             dragX=x;dragY=y;touch();return true;
         }
         if(n.control!=null) { n.control.drag(b,x,y); n.invalidate(); }
@@ -190,7 +199,10 @@ final class UiTree {
         if(payload!=null) {
             Node target=hit(x,y);
             var value=payload; payload=null;
-            if(target!=null && target.drop!=null) target.drop.accept(value);
+            if(target!=null && target.drop!=null){
+                if(n.control instanceof GameViews.Slot && target.control instanceof GameViews.Slot)focus=target;
+                target.drop.accept(value);
+            }
             return true;
         }
         if (hit(x,y) == n) {
