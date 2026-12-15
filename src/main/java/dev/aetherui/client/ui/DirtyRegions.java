@@ -51,8 +51,8 @@ final class DirtyRegions {
                 reads.track(()->{
                     Node parent=n;
                     while(parent!=null && parent.theme==null)parent=parent.parent;
-                    Theme theme=parent==null?Theme.IRIS:parent.theme.get();
-                    int color=n.interactive()?(parent==null?accent.get():theme.accent()):0;
+                    Theme theme=parent==null?Theme.global():parent.theme.get();
+                    int color=n.interactive()?(parent==null && accent.get()!=Theme.IRIS.accent()?accent.get():theme.accent()):0;
                     Widgets.paint(part,tree,n,color,caret,theme);
                 });
                 if(measure)tree.profiler.paint(id,System.nanoTime()-start);

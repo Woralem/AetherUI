@@ -17,6 +17,11 @@ public final class Ui {
     }
 
     public static Node row(Node... nodes) { return new Node(Kind.ROW, nodes); }
+    /** Equal-width tracks. Column count follows available space and the requested minimum. */
+    public static Node grid(float minCellWidth,Node... nodes) {
+        if(!(minCellWidth>0))throw new IllegalArgumentException("Expected a positive track size");
+        var grid=row(nodes);grid.minCell=Node.check(minCellWidth);return grid;
+    }
     public static Node column(Node... nodes) { return new Node(Kind.COLUMN, nodes); }
     public static Node spacer() { return new Node(Kind.SPACE).grow(1); }
     public static Node label(String text) { return label(() -> text); }
@@ -70,7 +75,13 @@ public final class Ui {
         Align align = Align.STRETCH;
         float width, height, grow, padding, gap, radius = 12, size = 16;
         boolean bold, primary;
-        float stackBelow;
+        float stackBelow,minCell;
+        boolean wrap;
+        /** Fixed child widths wrap onto subsequent lines. Grow is distributed per line. */
+        public Node wrap(){
+            if(kind!=Kind.ROW||minCell>0)throw new IllegalStateException("wrap requires a row");
+            wrap=true;return this;
+        }
         Style style;
         boolean explicitColor,panel;
         Supplier<Theme> theme;

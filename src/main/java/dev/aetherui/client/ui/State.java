@@ -11,6 +11,27 @@ public final class State<T> implements Supplier<T> {
     private long version;
     private State(T value) { this.value = Objects.requireNonNull(value); }
     public static <T> State<T> of(T value) { return new State<>(value); }
+    public void update(java.util.function.UnaryOperator<T> change){set(change.apply(value));}
+    /** A lazy computed value. Propagate dependencies even on a cache hit. */
+    public static <V> Supplier<V> derived(Supplier<V> compute){
+        Objects.requireNonNull(compute);
+        return new Supplier<>(){
+            final Reads deps=new Reads();
+            boolean computing;
+            V cached;
+            public V get(){
+                if(computing)throw new IllegalStateException("Circular state dependency");
+                if(cached==null || deps.changed()){
+                    computing=true;cached=null;
+                    try {deps.track(()->cached=Objects.requireNonNull(compute.get()));}
+                    finally {computing=false;}
+                }
+                Reads outer=TRACKER.get();
+                if(outer!=null)outer.values.putAll(deps.values);
+                return cached;
+            }
+        };
+    }
     public void set(T next) {
         if (!Objects.equals(value, Objects.requireNonNull(next))) { value = next; version++; }
     }

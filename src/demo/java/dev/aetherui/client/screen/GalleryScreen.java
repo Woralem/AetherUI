@@ -70,7 +70,7 @@ public final class GalleryScreen extends UiScreen {
         ).width(218).padding(14).gap(12).background(0xe51c1e33,20);
         content(column(
             row(image(MARK).width(42),label("Aether Gallery").font(26,true,WHITE).height(44).width(215),
-                spacer(),small("UI   /   2.4").width(96),button(t("Назад","Back"),this::onClose).width(112))
+                spacer(),small("UI   /   2.5").width(96),button(t("Назад","Back"),this::onClose).width(112))
                 .align(Align.CENTER).gap(12).height(50),
             row(nav,body.grow(1)).gap(18).grow(1)
         ).gap(18).padding(24).backdrop((c,b)->{

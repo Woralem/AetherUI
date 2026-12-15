@@ -22,6 +22,15 @@ public class UiScreen extends OverlayScreen {
     private Spring transitions;
     private final Spring.Value enter=new Spring.Value(1);
     private UiTree outgoing;
+    private final java.util.Deque<java.util.function.Supplier<Ui.Node>> pages=new java.util.ArrayDeque<>();
+    public UiScreen page(java.util.function.Supplier<Ui.Node> factory){
+        content(factory.get());pages.push(factory);return this;
+    }
+    public boolean back(){
+        if(modalOpen()){dismissModal();return true;}
+        if(pages.size()<2)return false;
+        pages.pop();content(pages.peek().get());return true;
+    }
 
     public UiScreen(String title, int w, int h, Screen parent) {
         this(title,w,h,parent,new UiWindow(w,h));
@@ -205,6 +214,7 @@ public class UiScreen extends OverlayScreen {
                 return true;
             }
         }
+        if(e.isEscape() && back())return true;
         return super.keyPressed(e);
     }
     @Override public void removed() {

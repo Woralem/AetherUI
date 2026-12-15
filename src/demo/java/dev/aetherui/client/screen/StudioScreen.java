@@ -67,6 +67,7 @@ public final class StudioScreen extends UiScreen {
             row(inspector,stage).gap(18).grow(1),
             row(label(() -> notice.get().isEmpty() ? t("Изменения сразу видны в примере","Changes appear in the preview") :
                     notice.get()).font(15,false,MUTED).grow(1),
+                button(t("Ещё","More"),this::more).width(92),
                 button(t("Цены","Prices"),()->{
                     var market=new MarketScreen(this,glass,ru);
                     market.blurQuality(LabScreen.quality);
@@ -79,6 +80,15 @@ public final class StudioScreen extends UiScreen {
     }
 
     private String t(String a,String b) { return model.t(a,b); }
+    private void more(){
+        modal(column(
+            label(t("Инструменты","Tools")).font(22,false,TEXT).height(32),
+            button(t("Форма настроек","Settings form"),()->{
+                dismissModal();minecraft.gui.setScreen(new SettingsScreen(this,model.ru));
+            }),
+            button(t("Закрыть","Close"),this::dismissModal)
+        ).padding(24).gap(12).background(0xff202328,16),368,192);
+    }
     private static Node hint(String s) { return hint(() -> s); }
     private static Node hint(java.util.function.Supplier<String> s) {
         return label(s).font(15,true,MUTED).height(22);
@@ -92,7 +102,7 @@ public final class StudioScreen extends UiScreen {
         }
         c.text("Aether Studio",x+58,y,27,true,TEXT);
         c.rect(x+252,y-13,54,26,10,0xff30314a);
-        c.center("2.4",x+279,y,14,true,MUTED);
+        c.center("2.5",x+279,y,14,true,MUTED);
         for (int i=0;i<3;i++) for(int j=0;j<2;j++) c.rect(x+440+8*i,y-5+8*j,3,3,1.5f,0xff787b9a);
     }
     private void details(GpuCanvas c,Bounds b) {
