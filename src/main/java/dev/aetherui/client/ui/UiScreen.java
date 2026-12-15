@@ -72,7 +72,7 @@ public class UiScreen extends OverlayScreen {
         movable(58,24);
     }
     public UiScreen content(Ui.Node root) {
-        outgoing=transitions!=null && effects.get() && behind==null?tree:null;
+        outgoing=transitions!=null && effects.get() && behind==null && tree!=null && tree.models.isEmpty()?tree:null;
         behind=null;inspector=null;inspecting=false;
         tree=create(root);
         enter.snap(transitions!=null && effects.get()?0:1);
@@ -215,6 +215,7 @@ public class UiScreen extends OverlayScreen {
             foreground.size(viewport,designHeight);
             foreground.draw(gui,(float)frame().w()*scale()/viewport,revision,tree::paintOverlay);
         }
+        else if(foreground!=null){foreground.close();foreground=null;}
         if(profiler.enabled())profiler.record(System.nanoTime()-now);
     }
 

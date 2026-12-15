@@ -37,7 +37,15 @@ public final class UiBatch implements AutoCloseable {
     private List<Run> runs=List.of();
     private boolean needsGlass;
     private GpuTextureView glass;
+    // Unique marker views keep Minecraft from merging separate panel submissions.
     private TextureSetup marker;
+    private UiTexture markerPixel;
+    private static final SharedResource<UiTexture> inter=
+        new SharedResource<>(()->GlyphAtlas.INTER.createTexture(),UiTexture::close);
+    public static int interUsers(){return inter.references();}
+    public static long interBytes(){
+        return inter.references()==0?0:(long)GlyphAtlas.INTER.width*GlyphAtlas.INTER.height*4;
+    }
 
     public UiBatch(int width,int height) { size(width,height); }
     public void size(int w,int h) {
@@ -95,6 +103,10 @@ public final class UiBatch implements AutoCloseable {
     private GpuTextureView texture(Object page) {
         if(page==null)page=GlyphAtlas.INTER;
         return textures.computeIfAbsent(page,k->{
+            if(k==GlyphAtlas.INTER){
+                if(inter.references()==0)uploads++;
+                return inter.acquire();
+            }
             uploads++;
             return k instanceof UiImage image?image.upload():((GlyphAtlas)k).createTexture();
         }).getTextureView();
@@ -109,8 +121,11 @@ public final class UiBatch implements AutoCloseable {
         var pose=gui.pose();
         gpu.sync(mesh.commands);
         gpu.transform(pose,w,h);
-        if(marker==null)marker=TextureSetup.singleTexture(texture(null),
-            RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+        if(marker==null){
+            if(markerPixel==null)markerPixel=UiTexture.rgba("Aether marker",1,1,new byte[4]);
+            marker=TextureSetup.singleTexture(markerPixel.getTextureView(),
+                RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+        }
         for(var run:runs) {texture(run.font);texture(run.image);texture(run.mask);}
         var bounds=new ScreenRectangle(0,0,width,height).transformAxisAligned(pose);
         var state=((GuiAccess)(Object)gui).aether$getGuiRenderState();
@@ -141,6 +156,8 @@ public final class UiBatch implements AutoCloseable {
     @Override public void close() {
         if(marker!=null)markers.remove(marker);
         marker=null;glass=null;gpu.close();backdrop.close();
+        if(markerPixel!=null){markerPixel.close();markerPixel=null;}
+        if(textures.remove(GlyphAtlas.INTER)!=null)inter.release();
         textures.values().forEach(UiTexture::close);
         textures.clear();mesh=null;runs=List.of();
     }

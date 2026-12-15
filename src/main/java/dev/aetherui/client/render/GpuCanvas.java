@@ -64,7 +64,7 @@ public final class GpuCanvas {
     public void region(Region region,long revision,Consumer<GpuCanvas> painter) {
         writable();
         GpuCanvas old=region.last;
-        if(old==null || region.revision!=revision || old.l!=l || old.t!=t || old.r!=r || old.b!=b || !Objects.equals(old.mask,mask)) {
+        if(old==null || region.revision!=revision || old.density!=density || old.l!=l || old.t!=t || old.r!=r || old.b!=b || !Objects.equals(old.mask,mask)) {
             var sub=new GpuCanvas(1,1,density,old==null?16:old.count()+4);
             sub.l=l; sub.t=t; sub.r=r; sub.b=b;sub.mask=mask;
             painter.accept(sub);

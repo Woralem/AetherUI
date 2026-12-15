@@ -92,6 +92,8 @@ public final class UiInspector {
                 button("L / R",screen::swapInspectorSide).width(60).height(32),
                 button("F8",screen::dismissModal).width(56).height(32)).gap(8).align(Align.CENTER).height(36),
             label(stats).height(20),label(buffers).height(20),
+            label("Inter "+dev.aetherui.client.render.UiBatch.interBytes()/1048576+" MiB   ·   "+
+                dev.aetherui.client.render.UiBatch.interUsers()+(ru?" слоёв":" layers")).height(20),
             list(size(),i->{
                 Entry e=entry(i);
                 return "  ".repeat(Math.min(e.depth,10))+i+"   "+e.name+(e.visible?"":"   –");
