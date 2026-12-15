@@ -14,7 +14,15 @@ New-Item -ItemType Directory -Force -Path $stage,$dest,$sdk,"$sdk/example",$repo
 $src=@('.gitignore','gradle','gradle.properties','gradlew','gradlew.bat','settings.gradle','build.gradle','LICENSE','README.md','ROADMAP.md','src','docs','media','AGENTS.md')
 if(Test-Path 'site'){$src+='site'}
 if(Test-Path 'tools'){$src+='tools'}
+foreach($part in 'CHANGELOG.md','SECURITY.md','CONTRIBUTING.md','THIRD_PARTY_NOTICES.md','.gitattributes'){
+ if(Test-Path -LiteralPath $part){$src+=$part}
+}
 Copy-Item -LiteralPath $src -Destination $sdk -Recurse -Force
+if(Test-Path '.github/preview'){
+ New-Item -ItemType Directory -Force -Path "$sdk/.github"|Out-Null
+ Copy-Item -LiteralPath '.github/preview' -Destination "$sdk/.github" -Recurse -Force
+ $src+='.github/preview'
+}
 Copy-Item -LiteralPath 'example/src','example/settings.gradle','example/build.gradle' -Destination "$sdk/example" -Recurse -Force
 $counts=@()
 foreach($v in 3,4){

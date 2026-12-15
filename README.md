@@ -121,4 +121,6 @@ public final class Counter extends UiScreen {
 
 ## Лицензии
 
+Сводный список доступен в [уведомлениях о сторонних компонентах](THIRD_PARTY_NOTICES.md).
+
 Код Aether UI, демо, пример и исходники плеера распространяются по [MIT](LICENSE). Шрифты Inter и данные их атласа имеют [SIL OFL 1.1](src/main/resources/assets/aether-ui/fonts/OFL.txt). Gradle Wrapper и Fabric API распространяются по Apache 2.0. В бинарной поставке плеера для компонентов Microsoft приложены отдельные `LICENSE.txt` и `NOTICE.txt`. Исходники и файлы игры Minecraft в SDK не входят.
