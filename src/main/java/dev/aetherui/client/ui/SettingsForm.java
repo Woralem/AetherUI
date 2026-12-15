@@ -16,7 +16,7 @@ public final class SettingsForm {
                 case "flag"->initial.equals("true")||initial.equals("false");
                 case "range"->max>min && (long)max-min<=Integer.MAX_VALUE &&
                     Integer.parseInt(initial)>=min && Integer.parseInt(initial)<=max;
-                case "text"->initial.length()<=256;
+                case "text"->initial.codePointCount(0,initial.length())<=256;
                 default->false;
             })throw new IllegalArgumentException("Invalid option "+key);
         }
@@ -100,7 +100,7 @@ public final class SettingsForm {
         public State<String> error(){return error;}
         public SettingsForm poll(SettingsForm current){
             long now=System.nanoTime();
-            if(now<next)return current;
+            if(next!=0 && now<next)return current;
             next=now+750_000_000;
             try {
                 if(Files.notExists(schema)){previous=null;error.set("");return current;}

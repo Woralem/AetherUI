@@ -151,18 +151,18 @@ public final class Ui {
         public Node align(Align v) { align = Objects.requireNonNull(v); return this; }
         public Node background(int argb, float radius) { return gradient(argb,argb,radius); }
         public Node gradient(int from, int to, float radius) {
-            this.from = from; this.to = to; this.radius = check(radius); return this;
+            this.from = from; this.to = to; this.radius = check(radius); invalidate();return this;
         }
         public Node font(float size, boolean bold, int color) {
             this.size = check(size); this.bold = bold; this.color = color; explicitColor=true;invalidate();return this;
         }
-        public Node primary() { primary = true; return this; }
+        public Node primary() { primary = true; invalidate();return this; }
         public Node backdrop(BiConsumer<dev.aetherui.client.render.GpuCanvas,Bounds> painter) {
-            this.backdrop = Objects.requireNonNull(painter); return this;
+            this.backdrop = Objects.requireNonNull(painter); invalidate();return this;
         }
         public Node swatches(IntUnaryOperator colors) {
             if (kind != Kind.LIST) throw new IllegalStateException("Swatches are for lists");
-            this.swatch = Objects.requireNonNull(colors); return this;
+            this.swatch = Objects.requireNonNull(colors); invalidate();return this;
         }
         public Bounds bounds() { return box; }
         boolean interactive() {

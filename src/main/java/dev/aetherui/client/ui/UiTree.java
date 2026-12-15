@@ -46,6 +46,12 @@ final class UiTree {
         if (n.flag != null) n.thumb.snap(n.flag.get() ? 1 : 0);
         for (Node child : n.children) visit(child,seen);
     }
+    boolean focusOn(String id){
+        for(Node item:inputs)if(item.displayed && id.equals(item.id)){
+            focus=item;keyboardFocus=true;touch();return true;
+        }
+        return false;
+    }
     private Node hit(float x,float y) {
         for (int i=inputs.size()-1; i>=0; --i) {
             var n=inputs.get(i);
@@ -171,7 +177,7 @@ final class UiTree {
         Node n = pressed;
         if (n == null) return false;
         Bounds b = n.box;
-        if(n.payload!=null && Math.hypot(x-originX,y-originY)>5) {
+        if(n.payload!=null && (payload!=null || Math.hypot(x-originX,y-originY)>5)) {
             if(payload==null){
                 payload=n.payload.get();
                 dragLabel=n.dragLabel==null?payload:n.tooltip==null?n.dragLabel:n.tooltip;

@@ -1,4 +1,4 @@
-# Aether Lab · руководство 2.3
+# Aether Lab · руководство 3.0
 
 В демомоде используйте **K → Studio → Aether Lab**. Экран [LabScreen](../src/demo/java/dev/aetherui/client/screen/LabScreen.java) показывает две маски, анимацию, смену ширины, темы, три режима фона и измерения. Код ядра не назначает горячие клавиши.
 
@@ -6,7 +6,7 @@
 
 ## Короткое адаптивное окно
 
-Рабочий внешний мод находится в [example](../example/src/main/java/example/CounterClient.java). Окно создаётся через `new CounterScreen(parent, new UiWindow(580, 330))`. Сохраняйте UiWindow между открытиями, чтобы запомнить положение и размер.
+Текущий внешний мод использует [Aether.menu](../example/src/main/java/example/Counter.java). Ниже показан вариант с наследованием UiScreen. Такое окно создаётся через `new CounterScreen(parent, new UiWindow(580, 330))`. Сохраняйте UiWindow между открытиями, чтобы запомнить положение и размер.
 
 ```java
 import dev.aetherui.client.render.UiWindow;

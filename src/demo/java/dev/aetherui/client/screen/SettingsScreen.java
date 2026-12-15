@@ -15,7 +15,7 @@ public final class SettingsScreen extends UiScreen {
     private final SettingsForm.Live live=new SettingsForm.Live(schema,4);
     private SettingsForm form;
     private final boolean ru;
-    private static final Theme GRAPHITE=new Theme(0xff267e73,0xff22252a,0xff30343a,0xfff4f5f7,0xffb3bac3,0xff141619);
+    private static final Theme GRAPHITE=Theme.GRAPHITE;
     private final State<String> message=State.of("");
     public SettingsScreen(Screen parent,boolean ru){
         super("Aether Settings",752,576,parent);this.ru=ru;

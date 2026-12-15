@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self' file:">
+<title>Aether UI 3.0 · SDK</title>
+<style>
+@font-face{font-family:Inter;src:url('../src/main/resources/assets/aether-ui/fonts/Inter-Medium.ttf')}
+*{box-sizing:border-box}body{margin:0;background:#141619;color:#f2f4f7;font:16px/1.55 Inter,system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:36px 32px}
+nav,header,.bar{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+nav{padding-bottom:24px;border-bottom:1px solid #363a41;margin-bottom:52px}
+a{color:#7fe2d1;text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3{line-height:1.2;letter-spacing:-.035em;font-weight:550;margin:0 0 16px}
+h1{font-size:clamp(32px,5vw,56px)}h2{font-size:26px;margin-top:40px}p,small{color:#b4bdc8}p{max-width:66ch}
+button,select{font:inherit;padding:10px 16px;border:1px solid #40444c;border-radius:8px;color:inherit;background:#2b3036;cursor:pointer}
+button:hover{background:#394148}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #74dccc;outline-offset:4px}
+pre{background:#0d0f12;border-radius:12px;padding:20px;overflow:auto;font:14px/1.65 Consolas,monospace;color:#e0e7f1;tab-size:4}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px}
+.grid a{display:block;padding:12px 0;border-top:1px solid #33383f}
+.grid small{display:block;margin-top:4px}footer{margin-top:48px;border-top:1px solid #353941;padding-top:20px}
+.bar h2{margin:0}.bar{margin-top:40px}code{color:#e3e9ef}
+@media(max-width:640px){main{padding:20px 16px}nav{margin-bottom:36px}pre{font-size:13px}}
+</style>
+<main>
+<nav><strong>Aether UI &nbsp; 3.0</strong><a href="gpu.html">Открыть отчёты GPU →</a></nav>
+<header><div><h1>Первое окно</h1><p>Клиентская библиотека для Fabric. Скопируйте <code>repo</code> рядом с <code>build.gradle</code> вашего мода. Для примера из SDK всё уже готово.</p></div>
+<label>Версия игры &nbsp;<select id="mc"><option>26.3</option><option>26.4</option></select></label></header>
+<pre id="install"></pre>
+<p>Положите <code id="jar"></code> в папку mods. Для нового проекта добавьте в depends запись <code>"aether-ui": "^3.0.0"</code>. Выполните команду из корня SDK с JDK 25. На главном экране нажмите K.</p>
+<pre id="run"></pre>
+<div class="bar"><h2>Counter.java</h2><button id="copy">Скопировать Java</button></div>
+<p>Пример хранит положение окна и счётчик между открытиями. При сужении кнопки переходят в колонку. <a href="../example/src/main/java/example/CounterClient.java">Точка входа мода</a></p>
+<pre id="source">package example;
+
+import dev.aetherui.client.render.UiWindow;
+import dev.aetherui.client.ui.*;
+import static dev.aetherui.client.ui.Ui.*;
+import net.minecraft.client.gui.screens.Screen;
+
+public final class Counter {
+    private final UiWindow layout = new UiWindow(580, 352);
+    private final State&lt;Integer&gt; count = State.of(0);
+    private final State&lt;Boolean&gt; lagoon = State.of(false);
+
+    public UiScreen open(Screen parent) {
+        return Aether.menu("Counter", 580, 352)
+            .window(layout).minWidth(320)
+            .theme(() -&gt; lagoon.get() ? Theme.LAGOON : Theme.GRAPHITE)
+            .build(parent, screen -&gt; column(
+                label("Счётчик").font(24, true, -1).height(40),
+                label(() -&gt; "Нажатий    " + count.get()).height(32),
+                toggle("Тема Lagoon", lagoon),
+                toggle("Анимации", screen.animations()),
+                row(button("Добавить", () -&gt; count.update(n -&gt; n + 1)).primary().grow(1),
+                    button("Сброс", () -&gt; count.set(0)).grow(1))
+                    .stackBelow(400).align(Align.CENTER).gap(8).grow(1)
+            ).gap(12));
+    }
+}</pre>
+<h2>Руководства</h2><div class="grid">
+<a href="../docs/MIGRATION.md">Переход на 3.0<small>API, обновление модов и совместимость</small></a>
+<a href="../docs/COMPONENTS.md">Компоненты<small>Дерево, события, клавиатура</small></a>
+<a href="../docs/FORMS.md">Формы<small>Сетки, состояние и настройки JSON</small></a>
+<a href="../docs/WIDGETS.md">Галерея<small>Выбор, таблицы, диаграммы и Markdown</small></a>
+<a href="../docs/INSPECTOR.md">Инспектор и Studio<small>F8, перерисовки и проекты</small></a>
+<a href="../docs/MINECRAFT.md">Мир Minecraft<small>Инвентарь, модели и HUD</small></a>
+<a href="../docs/DATA.md">Большие таблицы и GIF<small>Поставщики строк, графики и кадры</small></a>
+<a href="../docs/MARKET.md">Цены<small>Интеграция с внешним источником</small></a>
+<a href="../docs/GRAPHICS.md">Графика<small>MTSDF, SDF, маски и кэш</small></a>
+<a href="../docs/GPU-TEST.md">Тест на видеокарте<small>Сценарий, ограничения и CSV</small></a>
+<a href="../docs/PERFORMANCE.md">Замеры<small>Условия прогонов и результаты</small></a>
+<a href="../docs/STATUS.md">Состояние проекта<small>Границы поддержки и планы</small></a>
+</div><footer><small>Java 25 &nbsp; · &nbsp; Fabric &nbsp; · &nbsp; <a href="../LICENSE">MIT</a> &nbsp; · &nbsp; <a href="../src/main/resources/assets/aether-ui/fonts/OFL.txt">Inter OFL</a></small></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+function update(){
+ const alt=el('mc').value==='26.4'
+ const v=alt?'3.0.0+mc26.4':'3.0.0'
+ el('jar').textContent='aether-ui-'+v+'.jar'
+ el('install').textContent="repositories {\n    maven { url = uri('repo') }\n}\ndependencies {\n    implementation 'dev.aetherui:aether-ui:"+v+"'\n}"
+ el('run').textContent='.\\gradlew.bat -p example runClient'+(alt?' "-Pmc=26.4"':'')
+}
+el('mc').onchange=update
+el('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(el('source').textContent);el('copy').textContent='Скопировано'}
+ catch(e){const r=document.createRange();r.selectNodeContents(el('source'));const s=getSelection();s.removeAllRanges();s.addRange(r);el('copy').textContent='Код выделен · Ctrl+C'}
+}
+update()
+</script></html>

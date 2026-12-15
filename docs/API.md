@@ -2,7 +2,7 @@
 
 Для новых интерактивных окон используйте [декларативные компоненты и GpuCanvas](COMPONENTS.md). Здесь описан совместимый API 2.0 для произвольного рисунка, HUD и потокового вывода.
 
-Все классы ядра находятся в `dev.aetherui.client.render`. Можно начать с [экрана на одном слое](../src/test/java/dev/aetherui/client/CounterScreen.java) или собрать [отдельный мод с новым API из SDK](../example/src/main/java/example/CounterClient.java).
+Классы этого раздела находятся в `dev.aetherui.client.render`. Можно начать с [экрана на одном слое](../src/test/java/dev/aetherui/client/CounterScreen.java) или собрать [отдельный мод с новым API из SDK](../example/src/main/java/example/CounterClient.java).
 
 ## Экран, размеры и ввод
 

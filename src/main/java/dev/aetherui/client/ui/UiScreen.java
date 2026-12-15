@@ -87,6 +87,11 @@ public class UiScreen extends OverlayScreen {
     }
     public UiScreen responsive(int minWidth){window.responsive(minWidth);return this;}
     public int viewportWidth(){return viewport;}
+    public int viewportHeight(){return designHeight;}
+    /** Move keyboard focus to a visible input with the given id. */
+    public boolean focus(String id){
+        return tree!=null && tree.focusOn(java.util.Objects.requireNonNull(id));
+    }
     public UiScreen transitions(Spring spring) {
         transitions=java.util.Objects.requireNonNull(spring);
         if(tree!=null)tree.layout.spring=spring;

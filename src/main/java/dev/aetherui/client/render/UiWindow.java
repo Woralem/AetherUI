@@ -25,6 +25,8 @@ public final class UiWindow {
         if(minWidth<0||minWidth>width)throw new IllegalArgumentException("Invalid minimum width");
         minimumWidth=minWidth;logicalWidth=width;end();
     }
+    public int designWidth(){return width;}
+    public int designHeight(){return height;}
     public int logicalWidth(){return logicalWidth;}
     private int heightFor(int pixels) {
         logicalWidth=minimumWidth==0?width:Math.clamp((int)Math.round(pixels/density),minimumWidth,width);

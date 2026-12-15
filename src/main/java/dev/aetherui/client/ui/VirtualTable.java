@@ -76,7 +76,7 @@ public final class VirtualTable implements Control {
         first=(int)Math.round(Math.clamp(fraction,0,1)*Math.max(0,n-page));
     }
     @Override public void click(Bounds b,float x,float y){
-        if(dragging)return;
+        if(dragging){dragging=false;return;}
         int n=sync(b);
         if(y<b.y()+HEADER){
             int col=Math.clamp((int)((x-b.x())*columns.size()/Math.max(1,b.w()-12)),0,columns.size()-1);

@@ -5,7 +5,7 @@ plugins {
 version = '1.0.0'
 group = 'example'
 def target = providers.gradleProperty('mc').getOrElse('26.3')
-def lib = target == '26.3' ? '2.9.0' : "2.9.0+mc${target}"
+def lib = target == '26.3' ? '3.0.0' : "3.0.0+mc${target}"
 def localRepo = target == '26.3' ? '../build/repo' : "../build/mc${target}/repo"
 
 repositories {
